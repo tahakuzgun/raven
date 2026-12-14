@@ -16,12 +16,13 @@
 </p>
 
 <p align="center">
-  <a href="#features">Features</a> ·
+  🇬🇧 English · <a href="#features">Features</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="CLI.md">CLI</a> ·
-  <a href="README.tr.md">Türkçe</a>
+  <a href="README.tr.md">🇹🇷 Türkçe</a>
 </p>
-![Raven Video Editor showing its timeline, preview, layers, and inspector](docs/media/editor-ui.webp)
+<p align="center"><img src="docs/media/editor-ui.webp" width="100%" alt="Raven Video Editor showing its timeline, preview, layers, and inspector"></p>
+
 
 Raven is a GPU accelerated video editor for editable motion graphics. Build scenes with text, vector shapes, animation, effects, and audio, then render through FFmpeg. A compact command line and MCP interface make focused, reviewable edits easy to automate.
 

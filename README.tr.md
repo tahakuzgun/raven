@@ -6,9 +6,10 @@
 
 <p align="center"><b>Rust ile yazılmış, ekran kartında çizen ve yapay zekâyla yönetilmek için tasarlanmış hareketli grafik ve video editörü.</b></p>
 
-<p align="center"><a href="README.md">English</a></p>
+<p align="center"><a href="README.md">🇬🇧 English</a> · 🇹🇷 Türkçe</p>
 
-![Raven Video Editor zaman çizelgesi, önizleme, katmanlar ve özellikler paneli](docs/media/editor-ui.webp)
+<p align="center"><img src="docs/media/editor-ui.webp" width="100%" alt="Raven Video Editor zaman çizelgesi, önizleme, katmanlar ve özellikler paneli"></p>
+
 
 Raven, düzenlenebilir hareketli grafikler için GPU hızlandırmalı bir video düzenleyicisidir. Metin, vektör şekiller, animasyon, efekt ve sesle sahneler hazırlayıp FFmpeg ile video alın. Komut satırı ve MCP arayüzü, küçük ve gözden geçirilebilir düzenlemeleri otomatikleştirir.
 
