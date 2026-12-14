@@ -1,7 +1,26 @@
-# Raven Video Editor
+<p align="center">
+  <img src="docs/media/logo.png" width="128" alt="Raven Video Editor logo">
+</p>
 
-[English](README.md) | [Türkçe](README.tr.md)
+<h1 align="center">Raven Video Editor</h1>
 
+<p align="center"><b>GPU motion graphics and video editing in Rust, built to be driven by AI.</b></p>
+
+<p align="center">
+  <a href="https://github.com/tahakuzgun/raven-video-editor/releases"><img src="https://img.shields.io/github/v/release/tahakuzgun/raven-video-editor?style=for-the-badge&color=f5a524&label=release" alt="Release"></a>
+  <img src="https://img.shields.io/badge/rust-2024-dea584?style=for-the-badge&logo=rust&logoColor=white" alt="Rust 2024">
+  <img src="https://img.shields.io/badge/GPU-wgpu-7c5cff?style=for-the-badge" alt="wgpu">
+  <img src="https://img.shields.io/badge/AI-MCP%20ready-22c55e?style=for-the-badge" alt="MCP ready">
+  <img src="https://img.shields.io/badge/platform-Windows-0078d6?style=for-the-badge&logo=windows&logoColor=white" alt="Windows">
+  <a href="#license"><img src="https://img.shields.io/badge/license-MIT%20%2F%20Apache--2.0-blue?style=for-the-badge" alt="License"></a>
+</p>
+
+<p align="center">
+  <a href="#features">Features</a> ·
+  <a href="#quick-start">Quick start</a> ·
+  <a href="CLI.md">CLI</a> ·
+  <a href="README.tr.md">Türkçe</a>
+</p>
 ![Raven Video Editor showing its timeline, preview, layers, and inspector](docs/media/editor-ui.webp)
 
 Raven is a GPU accelerated video editor for editable motion graphics. Build scenes with text, vector shapes, animation, effects, and audio, then render through FFmpeg. A compact command line and MCP interface make focused, reviewable edits easy to automate.

@@ -1,6 +1,12 @@
-# Raven Video Editor
+<p align="center">
+  <img src="docs/media/logo.png" width="128" alt="Raven Video Editor logosu">
+</p>
 
-[English](README.md) | [Türkçe](README.tr.md)
+<h1 align="center">Raven Video Editor</h1>
+
+<p align="center"><b>Rust ile yazılmış, ekran kartında çizen ve yapay zekâyla yönetilmek için tasarlanmış hareketli grafik ve video editörü.</b></p>
+
+<p align="center"><a href="README.md">English</a></p>
 
 ![Raven Video Editor zaman çizelgesi, önizleme, katmanlar ve özellikler paneli](docs/media/editor-ui.webp)
 
