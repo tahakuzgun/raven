@@ -6,7 +6,7 @@
 
 <p align="center"><b>Rust ile yazılmış, ekran kartında çizen ve yapay zekâyla yönetilmek için tasarlanmış hareketli grafik ve video editörü.</b></p>
 
-<p align="center"><a href="README.md">🇬🇧 English</a> · 🇹🇷 Türkçe</p>
+<p align="center"><a href="README.md"><img src="https://flagcdn.com/20x15/gb.png" width="20" height="15" alt="English"> English</a> · <img src="https://flagcdn.com/20x15/tr.png" width="20" height="15" alt="Türkçe"> Türkçe</p>
 
 <p align="center"><img src="docs/media/editor-ui.webp" width="100%" alt="Raven Video Editor zaman çizelgesi, önizleme, katmanlar ve özellikler paneli"></p>
 

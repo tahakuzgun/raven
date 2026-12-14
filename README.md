@@ -16,10 +16,10 @@
 </p>
 
 <p align="center">
-  🇬🇧 English · <a href="#features">Features</a> ·
+  <img src="https://flagcdn.com/20x15/gb.png" width="20" height="15" alt="English"> English · <a href="#features">Features</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="CLI.md">CLI</a> ·
-  <a href="README.tr.md">🇹🇷 Türkçe</a>
+  <a href="README.tr.md"><img src="https://flagcdn.com/20x15/tr.png" width="20" height="15" alt="Türkçe"> Türkçe</a>
 </p>
 <p align="center"><img src="docs/media/editor-ui.webp" width="100%" alt="Raven Video Editor showing its timeline, preview, layers, and inspector"></p>
 
