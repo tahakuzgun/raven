@@ -1,0 +1,6 @@
+sahne motion 14
+motion/headline gizle
+motion/subtitle gizle
+yazi motion/agent-title "Edited with a six-line script" boyut=48 x=1150 y=700
+sekil motion/agent-rule "M 1150 820 L 1810 820" cizgi=#45e6cf kalinlik=4
+motion/agent-title x=1150:1150,1.2:1200

@@ -1,0 +1,32 @@
+[workspace]
+resolver = "3"
+members = ["crates/sahne", "crates/model", "crates/gpu", "crates/ses", "crates/yardimci", "crates/raven"]
+
+[workspace.package]
+edition = "2024"
+version = "0.1.0"
+license = "MIT OR Apache-2.0"
+
+[workspace.dependencies]
+raven-sahne = { path = "crates/sahne" }
+raven-model = { path = "crates/model" }
+raven-gpu = { path = "crates/gpu" }
+raven-ses = { path = "crates/ses" }
+raven-yardimci = { path = "crates/yardimci" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+anyhow = "1"
+
+[profile.release]
+opt-level = 3
+# LTO kapalı: derlerken az bellek (bilgisayar yorulmasın).
+lto = false
+codegen-units = 16
+strip = true
+
+[profile.dev]
+opt-level = 1
+
+[profile.dev.package."*"]
+opt-level = 2
+debug = false
