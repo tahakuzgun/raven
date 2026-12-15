@@ -40,6 +40,15 @@ pub(crate) fn metin(anahtar: &'static str) -> &'static str {
         (true, "refresh") => "Yenile",
         (true, "new_project") => "+ Yeni proje",
         (true, "scanning") => "taranıyor",
+        (true, "no_issues") => "Sorun bulunmadı.",
+        (true, "export_done") => "Bitti",
+        (true, "show_file") => "Dosyayı göster",
+        (true, "close") => "Kapat",
+        (true, "stop") => "Durdur",
+        (true, "export_failed") => "Olmadı",
+        (true, "frames") => "kare",
+        (true, "seconds") => "sn",
+        (true, "mixing_audio") => "Ses karıştırılıyor…",
         (true, "scan_videos") => "Videolar taranıyor…",
         (true, "empty_library") => "Burada henüz bir şey yok. Kartları soldaki bir kategorinin üstüne sürükleyebilirsin.",
         (false, "back") => "Back to library",
@@ -58,11 +67,39 @@ pub(crate) fn metin(anahtar: &'static str) -> &'static str {
         (false, "refresh") => "Refresh",
         (false, "new_project") => "+ New project",
         (false, "scanning") => "Scanning",
+        (false, "no_issues") => "No issues found.",
+        (false, "export_done") => "Done",
+        (false, "show_file") => "Show file",
+        (false, "close") => "Close",
+        (false, "stop") => "Stop",
+        (false, "export_failed") => "Failed",
+        (false, "frames") => "frames",
+        (false, "seconds") => "s",
+        (false, "mixing_audio") => "Mixing audio…",
         (false, "scan_videos") => "Scanning videos…",
         (false, "empty_library") => "Nothing here yet. Drag cards onto a category on the left.",
         (_, "language") => "Language",
         _ => anahtar,
     }
+}
+
+/// Inspector labels have Turkish source names; keep the default UI in English.
+pub(crate) fn english_label(s: &str) -> String {
+    if std::env::var("RAVEN_LANG").is_ok_and(|v| v.eq_ignore_ascii_case("tr")) {
+        return s.to_string();
+    }
+    match s {
+        "yatay" => "X", "dikey" => "Y", "en ölçeği" => "Scale X", "boy ölçeği" => "Scale Y",
+        "dönme" => "Rotation", "saydamlık" => "Opacity", "merkez" => "Anchor", "karışım" => "Blend mode",
+        "kamera" => "Camera", "koyu kenarlık" => "Outline", "yazı" => "Text", "yazı tipi" => "Font", "parilti" => "Glow",
+        "kalın" | "kalin" => "Bold", "ince" => "Light", "georgia-egik" => "Georgia Italic", "renk / hiza" => "Color / alignment",
+        "sol" => "Left", "orta" => "Center", "sağ" => "Right", "renk" => "Color", "boyut" => "Size",
+        "güç" => "Strength", "eşik" => "Threshold", "yayılma" => "Spread", "efekt adı" => "Effect",
+        "seviye" => "Volume", "giriş (sn)" => "Fade-in (s)", "çıkış (sn)" => "Fade-out (s)",
+        "genişlik (0 = tam)" => "Width (0 = full)", "yükseklik (0 = tam)" => "Height (0 = full)",
+        "ekran (ışık)" => "Screen", "çarp (gölge)" => "Multiply", "ekle (parlak)" => "Add",
+        _ => s,
+    }.to_string()
 }
 
 /// Pencere açmadan görüntü alınırken açık pencerenin durum dosyalarına dokunulmaz.

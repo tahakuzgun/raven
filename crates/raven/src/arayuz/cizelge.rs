@@ -85,6 +85,32 @@ fn ad_ayir(ad: &str) -> (Option<&str>, &str) {
     }
 }
 
+fn ses_klibi_menusu(ui: &mut Ui, d: &mut Duzenleyici, secili: Option<(usize, usize)>) {
+    let Some((iz, k)) = secili.filter(|(iz, k)| d.c.proje.ses.get(*iz).is_some_and(|i| *k < i.klipler.len())) else {
+        ui.label("Right-click an audio clip for level and fades.");
+        return;
+    };
+    let mut degisen = d.c.proje.ses[iz].klipler[k].clone();
+    ui.label(egui::RichText::new(&degisen.kaynak).color(tema::SONUK));
+    ui.add(egui::Slider::new(&mut degisen.seviye, 0.0..=2.0).text(super::english_label("seviye")));
+    ui.add(egui::Slider::new(&mut degisen.giris, 0.0..=10.0).text(super::english_label("giriş (sn)")));
+    ui.add(egui::Slider::new(&mut degisen.cikis, 0.0..=10.0).text(super::english_label("çıkış (sn)")));
+    ui.checkbox(&mut degisen.dongu, "loop");
+    let sil = ui.button("Delete clip").clicked();
+    let eski = &d.c.proje.ses[iz].klipler[k];
+    let farkli = degisen.seviye != eski.seviye || degisen.giris != eski.giris || degisen.cikis != eski.cikis || degisen.dongu != eski.dongu;
+    if sil || farkli {
+        d.degisecek();
+        if sil {
+            d.c.proje.ses[iz].klipler.remove(k);
+            ui.close();
+        } else {
+            d.c.proje.ses[iz].klipler[k] = degisen;
+        }
+        d.ses_degisti();
+    }
+}
+
 /// Bir sahnenin küçük resmini (hazırsa) çizer. Kare başına en çok bir tane, hiç beklemeden.
 fn kucuk_resim(d: &mut Duzenleyici, ctx: &egui::Context, cizici: &mut Cizici, i: usize) {
     let (id, t) = {
@@ -440,32 +466,7 @@ pub fn ciz(d: &mut Duzenleyici, ui: &mut Ui, _rs: &RenderState, cizici: &mut Ciz
         ui.data_mut(|v| v.insert_temp(ui.scope_id().with("secili_klip"), secim));
     }
     let secili_klip = ui.data(|v| v.get_temp::<(usize, usize)>(ui.scope_id().with("secili_klip")));
-    yanit.context_menu(|ui| {
-        let Some((iz, k)) = secili_klip.filter(|(iz, k)| d.c.proje.ses.get(*iz).is_some_and(|i| *k < i.klipler.len())) else {
-            ui.label("Right-click an audio clip for level and fades.");
-            return;
-        };
-        let mut degisen = d.c.proje.ses[iz].klipler[k].clone();
-        ui.label(egui::RichText::new(&degisen.kaynak).color(tema::SONUK));
-        ui.add(egui::Slider::new(&mut degisen.seviye, 0.0..=2.0).text("seviye"));
-        ui.add(egui::Slider::new(&mut degisen.giris, 0.0..=10.0).text("giriş (sn)"));
-        ui.add(egui::Slider::new(&mut degisen.cikis, 0.0..=10.0).text("çıkış (sn)"));
-        ui.checkbox(&mut degisen.dongu, "loop");
-        let sil = ui.button("Delete clip").clicked();
-        let eski = &d.c.proje.ses[iz].klipler[k];
-        let farkli = degisen.seviye != eski.seviye || degisen.giris != eski.giris || degisen.cikis != eski.cikis || degisen.dongu != eski.dongu;
-        if sil || farkli {
-            d.degisecek();
-            if sil {
-                d.c.proje.ses[iz].klipler.remove(k);
-                ui.close();
-            } else {
-                d.c.proje.ses[iz].klipler[k] = degisen;
-            }
-            d.ses_degisti();
-        }
-    });
-
+    yanit.context_menu(|ui| ses_klibi_menusu(ui, d, secili_klip));
     // Küçük resimler: yalnız boştayken, kare başına bir tane.
     if let Some(i) = resimsiz
         && !d.oynuyor

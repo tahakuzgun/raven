@@ -251,7 +251,7 @@ pub fn tur_adi(i: &Icerik) -> &'static str {
 /// Sayı alanı: değer + "anahtar kare" düğmesi. Değiştiyse true.
 fn anim_satiri(ui: &mut Ui, ad: &str, a: &mut Anim, t: f64, hiz: f64) -> bool {
     let mut degisti = false;
-    ui.label(egui::RichText::new(ad).color(tema::SONUK));
+    ui.label(egui::RichText::new(super::english_label(ad)).color(tema::SONUK));
     ui.horizontal(|ui| {
         let mut v = a.deger(t);
         if ui.add(egui::DragValue::new(&mut v).speed(hiz).max_decimals(3)).changed() {
@@ -288,15 +288,17 @@ fn renk_secici(ui: &mut Ui, s: &mut String) -> bool {
 }
 
 fn sayi(ui: &mut Ui, ad: &str, v: &mut f32, hiz: f64) -> bool {
-    ui.label(egui::RichText::new(ad).color(tema::SONUK));
+    ui.label(egui::RichText::new(super::english_label(ad)).color(tema::SONUK));
     let d = ui.add(egui::DragValue::new(v).speed(hiz)).changed();
     ui.end_row();
     d
 }
 
 fn metin(ui: &mut Ui, ad: &str, v: &mut String) -> bool {
-    ui.label(egui::RichText::new(ad).color(tema::SONUK));
-    let d = ui.add(egui::TextEdit::singleline(v).desired_width(f32::INFINITY)).changed();
+    ui.label(egui::RichText::new(super::english_label(ad)).color(tema::SONUK));
+    let mut gorunen = if ad == "efekt adı" && v == "parilti" { super::english_label(v) } else { v.clone() };
+    let d = ui.add(egui::TextEdit::singleline(&mut gorunen).desired_width(f32::INFINITY)).changed();
+    if d { *v = gorunen; }
     ui.end_row();
     d
 }
@@ -316,24 +318,24 @@ fn icerik_alanlari(ui: &mut Ui, i: &mut Icerik) -> bool {
             ui.end_row();
         }
         Icerik::Yazi { metin: m, font, boyut, renk, hiza, golge, .. } => {
-            d |= ui.checkbox(golge, "koyu kenarlık").changed();
+            d |= ui.checkbox(golge, super::english_label("koyu kenarlık")).changed();
             ui.end_row();
-            ui.label(egui::RichText::new("yazı").color(tema::SONUK));
+            ui.label(egui::RichText::new(super::english_label("yazı")).color(tema::SONUK));
             d |= ui.add(egui::TextEdit::multiline(m).desired_rows(2).desired_width(f32::INFINITY)).changed();
             ui.end_row();
-            ui.label(egui::RichText::new("yazı tipi").color(tema::SONUK));
-            egui::ComboBox::from_id_salt("font").selected_text(font.as_str()).show_ui(ui, |ui| {
+            ui.label(egui::RichText::new(super::english_label("yazı tipi")).color(tema::SONUK));
+            egui::ComboBox::from_id_salt("font").selected_text(super::english_label(font.as_str())).show_ui(ui, |ui| {
                 for f in ["segoe", "kalin", "ince", "georgia", "georgia-egik", "impact", "bahnschrift", "comic", "consolas"] {
-                    d |= ui.selectable_value(font, f.to_string(), f).changed();
+                    d |= ui.selectable_value(font, f.to_string(), super::english_label(f)).changed();
                 }
             });
             ui.end_row();
             d |= sayi(ui, "boyut", boyut, 1.0);
-            ui.label(egui::RichText::new("renk / hiza").color(tema::SONUK));
+            ui.label(egui::RichText::new(super::english_label("renk / hiza")).color(tema::SONUK));
             ui.horizontal(|ui| {
                 d |= renk_secici(ui, renk);
                 for (h, ad) in [(Hiza::Sol, "sol"), (Hiza::Orta, "orta"), (Hiza::Sag, "sağ")] {
-                    d |= ui.selectable_value(hiza, h, ad).changed();
+                    d |= ui.selectable_value(hiza, h, super::english_label(ad)).changed();
                 }
             });
             ui.end_row();
@@ -413,7 +415,7 @@ fn icerik_alanlari(ui: &mut Ui, i: &mut Icerik) -> bool {
                         deger.extend(ayarlar[deger.len()..].iter().map(|a| a.1));
                     }
                     for (i, (etiket, _, alt, ust)) in ayarlar.iter().enumerate() {
-                        ui.label(egui::RichText::new(*etiket).color(tema::SONUK));
+                        ui.label(egui::RichText::new(super::english_label(etiket)).color(tema::SONUK));
                         d |= ui.add(egui::Slider::new(&mut deger[i], *alt..=*ust)).changed();
                         ui.end_row();
                     }
@@ -568,20 +570,20 @@ pub fn ozellik_paneli(d: &mut Duzenleyici, ui: &mut Ui) {
             degisti |= anim_satiri(ui, "boy ölçeği", &mut yeni.olcek_y, t, 0.005);
             degisti |= anim_satiri(ui, "dönme", &mut yeni.donme, t, 0.3);
             degisti |= anim_satiri(ui, "saydamlık", &mut yeni.opaklik, t, 0.005);
-            ui.label(egui::RichText::new("merkez").color(tema::SONUK));
+            ui.label(egui::RichText::new(super::english_label("merkez")).color(tema::SONUK));
             ui.horizontal(|ui| {
                 degisti |= ui.add(egui::DragValue::new(&mut yeni.merkez[0]).speed(2.0)).changed();
                 degisti |= ui.add(egui::DragValue::new(&mut yeni.merkez[1]).speed(2.0)).changed();
             });
             ui.end_row();
-            ui.label(egui::RichText::new("karışım").color(tema::SONUK));
-            egui::ComboBox::from_id_salt("karisim").selected_text(karisim_adi(yeni.karisim)).show_ui(ui, |ui| {
+            ui.label(egui::RichText::new(super::english_label("karışım")).color(tema::SONUK));
+            egui::ComboBox::from_id_salt("karisim").selected_text(super::english_label(karisim_adi(yeni.karisim))).show_ui(ui, |ui| {
                 for k in [Karisim::Normal, Karisim::Ekran, Karisim::Carp, Karisim::Ekle] {
-                    degisti |= ui.selectable_value(&mut yeni.karisim, k, karisim_adi(k)).changed();
+                    degisti |= ui.selectable_value(&mut yeni.karisim, k, super::english_label(karisim_adi(k))).changed();
                 }
             });
             ui.end_row();
-            ui.label(egui::RichText::new("kamera").color(tema::SONUK));
+            ui.label(egui::RichText::new(super::english_label("kamera")).color(tema::SONUK));
             degisti |= ui.checkbox(&mut yeni.ekran, "pin to screen").changed();
             ui.end_row();
         });

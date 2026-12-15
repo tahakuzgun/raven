@@ -1,0 +1,794 @@
+{
+  "ad": "Motion Benchmark",
+  "kategori": "Examples",
+  "etiketler": [
+    "benchmark",
+    "motion"
+  ],
+  "genislik": 1920,
+  "yukseklik": 1080,
+  "fps": 30,
+  "arka": "#080d19",
+  "klasorler": [
+    "assets"
+  ],
+  "sahneler": [
+    {
+      "id": "opening",
+      "ad": "Opening",
+      "bas": 0.0,
+      "sure": 28.0,
+      "gecis": 0.0,
+      "kayma": 0.0,
+      "parlaklik": 1.0,
+      "katmanlar": [
+        {
+          "id": "still_image",
+          "ad": "Still Image",
+          "x": 0,
+          "y": 0,
+          "opaklik": 0.7,
+          "icerik": {
+            "tur": "resim",
+            "kaynak": "../assets/abstract_still.png",
+            "w": 1920,
+            "h": 1080
+          },
+          "olcek_x": [
+            {
+              "t": 0,
+              "d": 1,
+              "e": "yumusak"
+            },
+            {
+              "t": 28,
+              "d": 1.12,
+              "e": "yumusak"
+            }
+          ],
+          "olcek_y": [
+            {
+              "t": 0,
+              "d": 1,
+              "e": "yumusak"
+            },
+            {
+              "t": 28,
+              "d": 1.12,
+              "e": "yumusak"
+            }
+          ]
+        },
+        {
+          "id": "grid_0",
+          "ad": "Grid 0",
+          "x": 0,
+          "y": 0,
+          "opaklik": 1,
+          "icerik": {
+            "tur": "sekil",
+            "yol": "M0 0L0 1080",
+            "dolgu": "",
+            "cizgi": "#22364a",
+            "kalinlik": 1,
+            "kirp": 1
+          }
+        },
+        {
+          "id": "grid_1",
+          "ad": "Grid 1",
+          "x": 0,
+          "y": 0,
+          "opaklik": 1,
+          "icerik": {
+            "tur": "sekil",
+            "yol": "M120 0L120 1080",
+            "dolgu": "",
+            "cizgi": "#22364a",
+            "kalinlik": 1,
+            "kirp": 1
+          }
+        },
+        {
+          "id": "grid_2",
+          "ad": "Grid 2",
+          "x": 0,
+          "y": 0,
+          "opaklik": 1,
+          "icerik": {
+            "tur": "sekil",
+            "yol": "M240 0L240 1080",
+            "dolgu": "",
+            "cizgi": "#22364a",
+            "kalinlik": 1,
+            "kirp": 1
+          }
+        },
+        {
+          "id": "grid_3",
+          "ad": "Grid 3",
+          "x": 0,
+          "y": 0,
+          "opaklik": 1,
+          "icerik": {
+            "tur": "sekil",
+            "yol": "M360 0L360 1080",
+            "dolgu": "",
+            "cizgi": "#22364a",
+            "kalinlik": 1,
+            "kirp": 1
+          }
+        },
+        {
+          "id": "grid_4",
+          "ad": "Grid 4",
+          "x": 0,
+          "y": 0,
+          "opaklik": 1,
+          "icerik": {
+            "tur": "sekil",
+            "yol": "M480 0L480 1080",
+            "dolgu": "",
+            "cizgi": "#22364a",
+            "kalinlik": 1,
+            "kirp": 1
+          }
+        },
+        {
+          "id": "grid_5",
+          "ad": "Grid 5",
+          "x": 0,
+          "y": 0,
+          "opaklik": 1,
+          "icerik": {
+            "tur": "sekil",
+            "yol": "M600 0L600 1080",
+            "dolgu": "",
+            "cizgi": "#22364a",
+            "kalinlik": 1,
+            "kirp": 1
+          }
+        },
+        {
+          "id": "grid_6",
+          "ad": "Grid 6",
+          "x": 0,
+          "y": 0,
+          "opaklik": 1,
+          "icerik": {
+            "tur": "sekil",
+            "yol": "M720 0L720 1080",
+            "dolgu": "",
+            "cizgi": "#22364a",
+            "kalinlik": 1,
+            "kirp": 1
+          }
+        },
+        {
+          "id": "grid_7",
+          "ad": "Grid 7",
+          "x": 0,
+          "y": 0,
+          "opaklik": 1,
+          "icerik": {
+            "tur": "sekil",
+            "yol": "M840 0L840 1080",
+            "dolgu": "",
+            "cizgi": "#22364a",
+            "kalinlik": 1,
+            "kirp": 1
+          }
+        },
+        {
+          "id": "grid_8",
+          "ad": "Grid 8",
+          "x": 0,
+          "y": 0,
+          "opaklik": 1,
+          "icerik": {
+            "tur": "sekil",
+            "yol": "M960 0L960 1080",
+            "dolgu": "",
+            "cizgi": "#22364a",
+            "kalinlik": 1,
+            "kirp": 1
+          }
+        },
+        {
+          "id": "grid_9",
+          "ad": "Grid 9",
+          "x": 0,
+          "y": 0,
+          "opaklik": 1,
+          "icerik": {
+            "tur": "sekil",
+            "yol": "M1080 0L1080 1080",
+            "dolgu": "",
+            "cizgi": "#22364a",
+            "kalinlik": 1,
+            "kirp": 1
+          }
+        },
+        {
+          "id": "grid_10",
+          "ad": "Grid 10",
+          "x": 0,
+          "y": 0,
+          "opaklik": 1,
+          "icerik": {
+            "tur": "sekil",
+            "yol": "M1200 0L1200 1080",
+            "dolgu": "",
+            "cizgi": "#22364a",
+            "kalinlik": 1,
+            "kirp": 1
+          }
+        },
+        {
+          "id": "grid_11",
+          "ad": "Grid 11",
+          "x": 0,
+          "y": 0,
+          "opaklik": 1,
+          "icerik": {
+            "tur": "sekil",
+            "yol": "M1320 0L1320 1080",
+            "dolgu": "",
+            "cizgi": "#22364a",
+            "kalinlik": 1,
+            "kirp": 1
+          }
+        },
+        {
+          "id": "grid_12",
+          "ad": "Grid 12",
+          "x": 0,
+          "y": 0,
+          "opaklik": 1,
+          "icerik": {
+            "tur": "sekil",
+            "yol": "M1440 0L1440 1080",
+            "dolgu": "",
+            "cizgi": "#22364a",
+            "kalinlik": 1,
+            "kirp": 1
+          }
+        },
+        {
+          "id": "grid_13",
+          "ad": "Grid 13",
+          "x": 0,
+          "y": 0,
+          "opaklik": 1,
+          "icerik": {
+            "tur": "sekil",
+            "yol": "M1560 0L1560 1080",
+            "dolgu": "",
+            "cizgi": "#22364a",
+            "kalinlik": 1,
+            "kirp": 1
+          }
+        },
+        {
+          "id": "grid_14",
+          "ad": "Grid 14",
+          "x": 0,
+          "y": 0,
+          "opaklik": 1,
+          "icerik": {
+            "tur": "sekil",
+            "yol": "M1680 0L1680 1080",
+            "dolgu": "",
+            "cizgi": "#22364a",
+            "kalinlik": 1,
+            "kirp": 1
+          }
+        },
+        {
+          "id": "grid_15",
+          "ad": "Grid 15",
+          "x": 0,
+          "y": 0,
+          "opaklik": 1,
+          "icerik": {
+            "tur": "sekil",
+            "yol": "M1800 0L1800 1080",
+            "dolgu": "",
+            "cizgi": "#22364a",
+            "kalinlik": 1,
+            "kirp": 1
+          }
+        },
+        {
+          "id": "grid_16",
+          "ad": "Grid 16",
+          "x": 0,
+          "y": 0,
+          "opaklik": 1,
+          "icerik": {
+            "tur": "sekil",
+            "yol": "M1920 0L1920 1080",
+            "dolgu": "",
+            "cizgi": "#22364a",
+            "kalinlik": 1,
+            "kirp": 1
+          }
+        },
+        {
+          "id": "eyebrow",
+          "ad": "Eyebrow",
+          "x": 145,
+          "y": 138,
+          "opaklik": 1,
+          "icerik": {
+            "tur": "yazi",
+            "metin": "FIELD NOTES  /  VISUAL STUDY",
+            "font": "kalin",
+            "boyut": 24,
+            "renk": "#58e3ce",
+            "golge": false
+          }
+        },
+        {
+          "id": "headline",
+          "ad": "Headline",
+          "x": 150,
+          "y": [
+            {
+              "t": 0,
+              "d": 395,
+              "e": "yumusak"
+            },
+            {
+              "t": 1.3,
+              "d": 355,
+              "e": "yumusak"
+            }
+          ],
+          "opaklik": [
+            {
+              "t": 0,
+              "d": 0,
+              "e": "yumusak"
+            },
+            {
+              "t": 1.3,
+              "d": 1,
+              "e": "yumusak"
+            }
+          ],
+          "icerik": {
+            "tur": "yazi",
+            "metin": "A calm path forward.",
+            "font": "kalin",
+            "boyut": 76,
+            "renk": "#f2f5ff",
+            "golge": false
+          }
+        },
+        {
+          "id": "subtitle",
+          "ad": "Subtitle",
+          "x": 155,
+          "y": 440,
+          "opaklik": 1,
+          "icerik": {
+            "tur": "yazi",
+            "metin": "One still image. A little motion. A clear idea.",
+            "font": "kalin",
+            "boyut": 30,
+            "renk": "#b7c6d9",
+            "golge": false
+          }
+        },
+        {
+          "id": "orbit",
+          "ad": "Orbit",
+          "x": 0,
+          "y": 0,
+          "opaklik": 1,
+          "icerik": {
+            "tur": "sekil",
+            "yol": "M1120 525 C1240 280 1610 265 1740 500 C1850 710 1510 830 1200 650Z",
+            "dolgu": "",
+            "cizgi": "#32d8c4",
+            "kalinlik": 5,
+            "kirp": 1
+          }
+        },
+        {
+          "id": "orbit_inner",
+          "ad": "Orbit Inner",
+          "x": 0,
+          "y": 0,
+          "opaklik": 1,
+          "icerik": {
+            "tur": "sekil",
+            "yol": "M1180 510 C1370 325 1650 350 1715 565 C1760 710 1450 775 1245 615Z",
+            "dolgu": "",
+            "cizgi": "#627cff",
+            "kalinlik": 3,
+            "kirp": 1
+          }
+        },
+        {
+          "id": "node",
+          "ad": "Node",
+          "x": [
+            {
+              "t": 0,
+              "d": 1160,
+              "e": "yumusak"
+            },
+            {
+              "t": 7,
+              "d": 1700,
+              "e": "yumusak"
+            },
+            {
+              "t": 14,
+              "d": 1160,
+              "e": "yumusak"
+            },
+            {
+              "t": 21,
+              "d": 1700,
+              "e": "yumusak"
+            },
+            {
+              "t": 28,
+              "d": 1160,
+              "e": "yumusak"
+            }
+          ],
+          "y": [
+            {
+              "t": 0,
+              "d": 540,
+              "e": "yumusak"
+            },
+            {
+              "t": 3.5,
+              "d": 300,
+              "e": "yumusak"
+            },
+            {
+              "t": 7,
+              "d": 540,
+              "e": "yumusak"
+            },
+            {
+              "t": 10.5,
+              "d": 770,
+              "e": "yumusak"
+            },
+            {
+              "t": 14,
+              "d": 540,
+              "e": "yumusak"
+            },
+            {
+              "t": 17.5,
+              "d": 300,
+              "e": "yumusak"
+            },
+            {
+              "t": 21,
+              "d": 540,
+              "e": "yumusak"
+            },
+            {
+              "t": 24.5,
+              "d": 770,
+              "e": "yumusak"
+            },
+            {
+              "t": 28,
+              "d": 540,
+              "e": "yumusak"
+            }
+          ],
+          "opaklik": 1,
+          "icerik": {
+            "tur": "duz",
+            "renk": "#e9fffa",
+            "w": 26,
+            "h": 26
+          },
+          "davranislar": [
+            {
+              "tur": "dalga",
+              "ozellik": "y",
+              "genlik": 10,
+              "hiz": 3
+            }
+          ]
+        },
+        {
+          "id": "brand",
+          "ad": "Brand",
+          "x": 1190,
+          "y": 472,
+          "opaklik": [
+            {
+              "t": 0,
+              "d": 0,
+              "e": "yumusak"
+            },
+            {
+              "t": 1.5,
+              "d": 0,
+              "e": "yumusak"
+            },
+            {
+              "t": 2.5,
+              "d": 1,
+              "e": "yumusak"
+            }
+          ],
+          "icerik": {
+            "tur": "yazi",
+            "metin": "RAVEN",
+            "font": "kalin",
+            "boyut": 86,
+            "renk": "#ffffff",
+            "golge": false
+          }
+        },
+        {
+          "id": "tagline",
+          "ad": "Tagline",
+          "x": 1200,
+          "y": 582,
+          "opaklik": [
+            {
+              "t": 0,
+              "d": 0,
+              "e": "yumusak"
+            },
+            {
+              "t": 2,
+              "d": 0,
+              "e": "yumusak"
+            },
+            {
+              "t": 3,
+              "d": 1,
+              "e": "yumusak"
+            }
+          ],
+          "icerik": {
+            "tur": "yazi",
+            "metin": "ANIMATE  /  PREVIEW  /  SHIP",
+            "font": "kalin",
+            "boyut": 21,
+            "renk": "#58e3ce",
+            "golge": false
+          }
+        },
+        {
+          "id": "glow",
+          "ad": "Glow",
+          "x": 0,
+          "y": 0,
+          "opaklik": 0.3,
+          "icerik": {
+            "tur": "efekt",
+            "ad": "parilti",
+            "deger": [
+              0.32,
+              0.2
+            ],
+            "w": 1920,
+            "h": 1080
+          }
+        },
+        {
+          "id": "progress_track",
+          "ad": "Progress Track",
+          "x": 150,
+          "y": 850,
+          "opaklik": 1,
+          "icerik": {
+            "tur": "duz",
+            "renk": "#253148",
+            "w": 1590,
+            "h": 7
+          }
+        },
+        {
+          "id": "progress",
+          "ad": "Progress",
+          "x": 150,
+          "y": 850,
+          "opaklik": 1,
+          "icerik": {
+            "tur": "duz",
+            "renk": "#48e0ca",
+            "w": 8,
+            "h": 7
+          },
+          "olcek_x": [
+            {
+              "t": 0,
+              "d": 1,
+              "e": "yumusak"
+            },
+            {
+              "t": 28,
+              "d": 198,
+              "e": "yumusak"
+            }
+          ],
+          "merkez": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "feature_list",
+          "ad": "Feature List",
+          "x": 150,
+          "y": 930,
+          "opaklik": 1,
+          "icerik": {
+            "tur": "yazi",
+            "metin": "KEYFRAMES   \u00b7   CAMERA   \u00b7   WGSL   \u00b7   AUDIO",
+            "font": "kalin",
+            "boyut": 23,
+            "renk": "#c4cde0",
+            "golge": false
+          }
+        }
+      ],
+      "kamera": {
+        "yol": [
+          [
+            1,
+            960,
+            540
+          ],
+          [
+            1.04,
+            990,
+            540
+          ],
+          [
+            1,
+            960,
+            540
+          ]
+        ],
+        "adim": 14,
+        "carpan": 1
+      }
+    },
+    {
+      "id": "closing",
+      "ad": "Closing",
+      "bas": 28.0,
+      "sure": 2.0,
+      "gecis": 0.0,
+      "kayma": 0.0,
+      "parlaklik": 1.0,
+      "katmanlar": [
+        {
+          "id": "end_background",
+          "ad": "End Background",
+          "x": 0,
+          "y": 0,
+          "opaklik": 1,
+          "icerik": {
+            "tur": "duz",
+            "renk": "#080d19",
+            "w": 1920,
+            "h": 1080
+          }
+        },
+        {
+          "id": "end_card",
+          "ad": "End Card",
+          "x": 500,
+          "y": 340,
+          "opaklik": 1,
+          "icerik": {
+            "tur": "duz",
+            "renk": "#111c2d",
+            "w": 920,
+            "h": 330
+          }
+        },
+        {
+          "id": "end_rule",
+          "ad": "End Rule",
+          "x": 500,
+          "y": 340,
+          "opaklik": 1,
+          "icerik": {
+            "tur": "sekil",
+            "yol": "M0 0L0 330",
+            "dolgu": "",
+            "cizgi": "#45e6cf",
+            "kalinlik": 7
+          }
+        },
+        {
+          "id": "end_title",
+          "ad": "End Title",
+          "x": 570,
+          "y": 475,
+          "opaklik": 1,
+          "icerik": {
+            "tur": "yazi",
+            "metin": "Make every frame count.",
+            "font": "kalin",
+            "boyut": 48,
+            "renk": "#f2f5ff",
+            "golge": false
+          }
+        },
+        {
+          "id": "end_note",
+          "ad": "End Note",
+          "x": 575,
+          "y": 550,
+          "opaklik": 1,
+          "icerik": {
+            "tur": "yazi",
+            "metin": "Motion study  /  30 seconds  /  1080p",
+            "font": "kalin",
+            "boyut": 23,
+            "renk": "#a9b5cb",
+            "golge": false
+          }
+        }
+      ]
+    }
+  ],
+  "ses": [
+    {
+      "ad": "Ambient",
+      "seviye": 0.8,
+      "sessiz": false,
+      "klipler": [
+        {
+          "kaynak": "../assets/ambient.wav",
+          "bas": 0,
+          "sure": 30,
+          "ofset": 0,
+          "seviye": 0.8,
+          "giris": 1,
+          "cikis": 2,
+          "dongu": false
+        }
+      ]
+    }
+  ],
+  "perde": [
+    {
+      "t": 0,
+      "d": 0,
+      "e": "yumusak"
+    },
+    {
+      "t": 27.4,
+      "d": 0,
+      "e": "yumusak"
+    },
+    {
+      "t": 28,
+      "d": 1,
+      "e": "yumusak"
+    },
+    {
+      "t": 28.6,
+      "d": 0,
+      "e": "yumusak"
+    },
+    {
+      "t": 30,
+      "d": 0,
+      "e": "yumusak"
+    }
+  ]
+}

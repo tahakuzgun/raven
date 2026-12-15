@@ -835,7 +835,7 @@ impl Duzenleyici {
                 t2.store(n, Ordering::Relaxed);
                 !d2.load(Ordering::Relaxed)
             });
-            let _ = tx.send(r.map(|b| format!("{} kare, {:.0} sn'de, {:.0} MB. {}", b.kare, b.saniye, b.mb, b.ses_uyarisi)).map_err(|e| format!("{e:#}")));
+            let _ = tx.send(r.map(|b| format!("{} {}, {:.0} {}, {:.0} MB. {}", b.kare, super::metin("frames"), b.saniye, super::metin("seconds"), b.mb, b.ses_uyarisi)).map_err(|e| format!("{e:#}")));
         });
         self.aktarim = Some(Aktarim { ilerleme, toplam, dur, sonuc, bitti: None, cikti, bas: Instant::now() });
     }
@@ -858,29 +858,29 @@ impl Duzenleyici {
                     let gecen = a.bas.elapsed().as_secs_f64();
                     if k > 30 {
                         let hiz = k as f64 / gecen;
-                        ui.label(egui::RichText::new(format!("{hiz:.0} kare/sn, kalan {}", tema::sure_yazi((n - k) as f64 / hiz))).color(tema::SONUK));
+                        ui.label(egui::RichText::new(format!("{hiz:.0} {}/s, remaining {}", super::metin("frames"), tema::sure_yazi((n - k) as f64 / hiz))).color(tema::SONUK));
                     } else {
-                        ui.label(egui::RichText::new("ses karıştırılıyor…").color(tema::SONUK));
+                        ui.label(egui::RichText::new(super::metin("mixing_audio")).color(tema::SONUK));
                     }
-                    if ui.button("Durdur").clicked() {
+                    if ui.button(super::metin("stop")).clicked() {
                         a.dur.store(true, Ordering::Relaxed);
                     }
                     ctx.request_repaint_after(std::time::Duration::from_millis(250));
                 }
                 Some(Ok(m)) => {
-                    ui.colored_label(tema::CAM, "Bitti");
+                    ui.colored_label(tema::CAM, super::metin("export_done"));
                     ui.label(m);
                     ui.horizontal(|ui| {
-                        if ui.button("Dosyayı göster").clicked() {
+                        if ui.button(super::metin("show_file")).clicked() {
                             super::kitaplik::goster(&a.cikti);
                         }
-                        kapat = ui.button("Kapat").clicked();
+                        kapat = ui.button(super::metin("close")).clicked();
                     });
                 }
                 Some(Err(e)) => {
-                    ui.colored_label(tema::HATA, "Olmadı");
+                    ui.colored_label(tema::HATA, super::metin("export_failed"));
                     ui.label(e);
-                    kapat = ui.button("Kapat").clicked();
+                    kapat = ui.button(super::metin("close")).clicked();
                 }
             }
         });

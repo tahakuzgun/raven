@@ -182,7 +182,7 @@ fn sorunlar(d: &mut Duzenleyici, ui: &mut Ui) {
         }
         if d.yan.denetlendi && d.yan.sorunlar.is_empty() && d.yan.derin.is_none() {
             ui.add_space(10.0);
-            ui.colored_label(tema::CAM, "Sorun bulunmadı.");
+            ui.colored_label(tema::CAM, super::metin("no_issues"));
         }
         for s in &d.yan.sorunlar {
             let renk = match s.onem {

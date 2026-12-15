@@ -23,13 +23,38 @@
 <details>
 <summary><img src="https://flagcdn.com/24x18/tr.png" width="24" height="18" alt=""> <b>Türkçe</b> (açmak için tıkla)</summary>
 
+## Neden Raven Video Editor?
+
+### Raven vs Remotion
+
+| İçerik | Süre | Remotion | Raven | Hız farkı | Tepe RAM (Remotion / Raven) |
+|---|---:|---:|---:|---:|---:|
+| Aynı görsel, başlık, şekiller, geçiş, efekt ve ses izini kullanan 1080p30 örneği | 30 sn | 96,5 sn | 11,4 sn | 8,5× | 2,37 / 1,78 GiB |
+
+- Aynı 152 karakterlik düzenleme isteğinde önizleme döngüsü Remotion'da ortalama 9,04 sn, Raven'da 2,39 sn sürdü. Raven düzenlemesi 157 karakter, Remotion TSX değişikliği 258 karakterdi. Kaba tahminle yaklaşık 40 ve 65 token eder.
+- Raven anahtar kareleri, kamera hareketlerini, WGSL efektlerini, ses karıştırma ve loudness araçlarını, proje denetleyicisini ve MCP'yi kod yazmadan sunar.
+- Render için Raven kareleri GPU'da çizer ve FFmpeg'e boruyla verir. Remotion, her kareyi headless Chromium ile görüntüler ve ardından kodlar.
+
+Bu ölçümde token sayısı karakter sayısının dörde bölünmesiyle yaklaşık hesaplandı. Modelin metin üretme süresi dahil değil. Render ortalaması iki başarılı çalıştırmanın ortalamasıdır. FFmpeg sürümleri ve çıktı renk aralıkları farklıdır. [Komutlar, ham ölçümler ve sınırlamalar](docs/benchmarks/remotion-vs-raven.md) dosyasında.
+
 ## Özellikler
 
-- Düzenlenebilir sahne, katman, anahtar kare, maske ve kamera hareketleriyle gerçek zamanlı wgpu önizlemesi.
-- Düzenlendiğinde yeniden yüklenen WGSL efektleri.
-- Zaman çizelgesi, ses karıştırma ve proje denetimi.
-- Video alma, kare çıkarma ve betikli düzenleme için komut satırı araçları.
-- Gözden geçirilebilir proje dosyalarıyla yapay zekâ destekli düzenleme için MCP sunucusu.
+- Anahtar kareli metin ve katman hareketleri. [Zaman çizelgesini gör](docs/media/editor-timeline.webp).
+- Ayarlanabilir WGSL ışık ve parıltı efektleri. [Efekt denetleyicisini gör](docs/media/editor-effects.webp).
+- Ses izi, seviye ve fade kontrolleriyle MP4 dışa aktarma. [Ses ve dışa aktarma penceresini gör](docs/media/editor-audio-export.webp).
+- Eksik dosya ve görsel sorunlar için proje denetimi. [Sorun denetleyicisini gör](docs/media/editor-issues.webp).
+- Render, kare alma ve betikli düzenleme için [CLI](CLI.md). İnceleyebilir proje dosyalarıyla MCP üzerinden yapay zekâ düzenlemesi. [Çalışan düzenleme betiğini gör](examples/ai-edit/agent-edit.txt).
+
+<table>
+<tr>
+<td width="50%" align="center"><a href="docs/media/editor-timeline.webp"><img src="docs/media/editor-timeline.webp" alt="Anahtar kare işaretleri, katman özellikleri ve ses izini gösteren Raven zaman çizelgesi" width="100%"></a><br><b>Anahtar kareler</b>. Katmanı seç, animasyonlu özellikleri ve sahne zaman çizelgesini gör.</td>
+<td width="50%" align="center"><a href="docs/media/editor-effects.webp"><img src="docs/media/editor-effects.webp" alt="Canlı WGSL Glow efektinin ayarlarını gösteren Raven denetleyicisi" width="100%"></a><br><b>WGSL efektleri</b>. Glow gücünü, eşiğini ve yayılmasını önizlemede ayarla.</td>
+</tr>
+<tr>
+<td width="50%" align="center"><a href="docs/media/editor-audio-export.webp"><img src="docs/media/editor-audio-export.webp" alt="Ses izi karıştırma kontrolleri ve MP4 dışa aktarma penceresi" width="100%"></a><br><b>Ses ve dışa aktarma</b>. Dalga biçiminden seviye ve fade'i ayarla; MP4 durumunu gör.</td>
+<td width="50%" align="center"><a href="docs/media/editor-issues.webp"><img src="docs/media/editor-issues.webp" alt="Sorun bulunmadı sonucu gösteren Raven proje denetleyicisi" width="100%"></a><br><b>Proje denetimi</b>. Eksik dosyaları ve zaman çizelgesi sorunlarını kontrol et.</td>
+</tr>
+</table>
 
 ## Yapay zekâ ile düzenleme örneği
 
@@ -46,17 +71,9 @@ motion/agent-title x=1150:1150,1.2:1200
 
 Çalıştırılabilir örnek [`examples/ai-edit/agent-edit.txt`](examples/ai-edit/agent-edit.txt) içindedir. Üretilen kareler [`docs/media/ai-edit-frames.png`](docs/media/ai-edit-frames.png) dosyasındadır. Düzenleme dili gelişmeye devam ediyor. Desteklenen sözdizimi için `raven do --help` komutunu çalıştırın.
 
-## Ölçülen sonuçlar
+## Ölçüm ayrıntıları
 
-| Ölçüm | Sonuç |
-|---|---:|
-| Örnek videonun render süresi | 5,42 sn |
-| Render hızı | 92 kare/sn |
-| Gerçek zaman katsayısı | 2,95× |
-| `raven.exe` | 14,50 MB |
-| `RavenVideoEditor.exe` | 20,72 MB |
-
-Ölçüm Windows 11 ve AMD Radeon RX 6700 XT ile yapıldı. Örnek 1920×1080 çözünürlükte, 30 kare/sn hızında ve 16 saniye uzunluğunda. H.264 kodlaması FFmpeg `libx264` ile yapıldı. Sonuçlar ekran kartına, sürücüye, sahneye ve kodlayıcıya göre değişir. Ayrıntılar [RAPOR.md](RAPOR.md) dosyasında.
+Karşılaştırma Windows 11 ve AMD Radeon RX 6700 XT üzerinde, aynı görsel ve ses varlıklarıyla yapıldı. [Komutları, sürümleri, ham ölçümleri ve sınırlamaları incele](docs/benchmarks/remotion-vs-raven.md).
 
 ## Hızlı başlangıç
 
@@ -91,15 +108,41 @@ MIT veya Apache-2.0 lisanslarından biriyle kullanılabilir. [LICENSE-MIT](LICEN
 <p align="center"><img src="docs/media/editor-ui.webp" width="100%" alt="Raven Video Editor showing its timeline, preview, layers, and inspector"></p>
 
 
+## Why Raven Video Editor?
+
+### Raven vs Remotion
+
+| Content | Duration | Remotion | Raven | Speedup | Peak RAM (Remotion / Raven) |
+|---|---:|---:|---:|---:|---:|
+| Same still image, title, shapes, transition, effect, and audio track at 1080p30 | 30 s | 96.5 s | 11.4 s | 8.5× | 2.37 / 1.78 GiB |
+
+- The same 152-character edit request took an average of 9.04 s from edit to preview in Remotion and 2.39 s in Raven. The Raven edit was 157 characters; the Remotion TSX change was 258 characters (roughly 40 vs. 65 tokens by character count).
+- Raven includes keyframes, camera moves, a WGSL effects library, audio mixing and loudness tools, a project checker, and MCP without requiring code for each edit.
+- Raven draws on the GPU and pipes frames directly to FFmpeg. Remotion captures each frame with headless Chromium, then encodes the video.
+
+Token counts are rough character-count estimates, not model-tokenizer counts. LLM generation time is excluded. Render times average two successful runs. The FFmpeg builds and output color ranges differ. [Commands, raw runs, and limitations](docs/benchmarks/remotion-vs-raven.md) are documented separately.
+
 Raven is a GPU accelerated video editor for editable motion graphics. Build scenes with text, vector shapes, animation, effects, and audio, then render through FFmpeg. A compact command line and MCP interface make focused, reviewable edits easy to automate.
 
 ## Features
 
-- Real time wgpu preview with editable scenes, layers, keyframes, masks, and camera moves.
-- WGSL effects that reload when edited.
-- Timeline editing, audio mixing, and project checks.
-- CLI tools for rendering, frame export, and scripted edits.
-- MCP server for AI assisted editing with reviewable project files.
+- Real time GPU preview with editable scenes, layers, keyframes, masks, and camera moves. [See the keyframe timeline](docs/media/editor-timeline.webp).
+- Live WGSL glow controls. [See the effect inspector](docs/media/editor-effects.webp).
+- Audio waveforms, per-clip volume and fade controls, and MP4 export. [See audio and export](docs/media/editor-audio-export.webp).
+- Project checks for missing files and visual issues. [See the checker](docs/media/editor-issues.webp).
+- CLI tools for rendering, frame export, and scripted edits. [Read the CLI guide](CLI.md).
+- MCP server for AI-assisted editing with reviewable project files. [See a runnable edit script](examples/ai-edit/agent-edit.txt).
+
+<table>
+<tr>
+<td width="50%" align="center"><a href="docs/media/editor-timeline.webp"><img src="docs/media/editor-timeline.webp" alt="Timeline with keyframe indicators, layer inspector, and audio track" width="100%"></a><br><b>Keyframed timeline.</b> Select a layer to see its animated properties and scene timing.</td>
+<td width="50%" align="center"><a href="docs/media/editor-effects.webp"><img src="docs/media/editor-effects.webp" alt="Raven inspector showing live WGSL Glow controls" width="100%"></a><br><b>WGSL effects.</b> Adjust Glow strength, threshold, and spread in the inspector.</td>
+</tr>
+<tr>
+<td width="50%" align="center"><a href="docs/media/editor-audio-export.webp"><img src="docs/media/editor-audio-export.webp" alt="Audio waveform mixer controls and MP4 export dialog" width="100%"></a><br><b>Audio and export.</b> Set clip level and fades; see the MP4 export result.</td>
+<td width="50%" align="center"><a href="docs/media/editor-issues.webp"><img src="docs/media/editor-issues.webp" alt="Raven project checker with no issues found" width="100%"></a><br><b>Project checker.</b> Check for missing files and timeline issues.</td>
+</tr>
+</table>
 
 ## AI editing example
 
@@ -116,17 +159,9 @@ motion/agent-title x=1150:1150,1.2:1200
 
 The runnable example is [`examples/ai-edit/agent-edit.txt`](examples/ai-edit/agent-edit.txt). Its review frames are in [`docs/media/ai-edit-frames.png`](docs/media/ai-edit-frames.png). The editing language is evolving. Run `raven do --help` for supported syntax.
 
-## Measured results
+## Benchmark details
 
-| Measurement | Result |
-|---|---:|
-| Showcase render time | 5.42 s |
-| Render speed | 92 frames/s |
-| Real time factor | 2.95× |
-| `raven.exe` | 14.50 MB |
-| `RavenVideoEditor.exe` | 20.72 MB |
-
-Measured on Windows 11 with an AMD Radeon RX 6700 XT. The showcase is 16 seconds at 1920×1080 and 30 fps. H.264 encoding used FFmpeg `libx264`; results vary by GPU, driver, scene, and encoder. Details are in [RAPOR.md](RAPOR.md).
+The comparison used the same image and audio assets on Windows 11 with an AMD Radeon RX 6700 XT. [Read the commands, versions, raw runs, and limitations](docs/benchmarks/remotion-vs-raven.md).
 
 ## Quick start
 
