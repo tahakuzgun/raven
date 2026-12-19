@@ -1,0 +1,34 @@
+[package]
+name = "raven-disk"
+edition.workspace = true
+version.workspace = true
+
+[lib]
+name = "raven_disk"
+path = "src/lib.rs"
+
+[features]
+default = []
+panel = ["dep:egui", "dep:craft-theme", "dep:rfd"]
+
+[dependencies]
+anyhow.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+egui = { workspace = true, optional = true }
+rayon = "1.12"
+trash = "5.4"
+blake3 = "1.8"
+
+rfd = { workspace = true, optional = true }
+craft-theme = { workspace = true, optional = true }
+
+[dev-dependencies]
+eframe = { workspace = true, features = ["wgpu", "default_fonts"] }
+egui_kittest = { workspace = true, features = ["wgpu"] }
+image = { version = "0.25", default-features = false, features = ["png"] }
+
+[[example]]
+name = "panel"
+path = "examples/panel.rs"
+required-features = ["panel"]

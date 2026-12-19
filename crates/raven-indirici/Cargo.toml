@@ -1,0 +1,32 @@
+[package]
+name = "raven-indirici"
+edition.workspace = true
+version.workspace = true
+
+[lib]
+name = "raven_indirici"
+path = "src/lib.rs"
+
+[features]
+default = []
+panel = ["dep:egui", "dep:arboard", "dep:craft-theme", "dep:rfd"]
+
+[dependencies]
+anyhow.workspace = true
+serde_json.workspace = true
+egui = { workspace = true, optional = true }
+arboard = { version = "3.7", optional = true }
+
+rfd = { workspace = true, optional = true }
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp"] }
+craft-theme = { workspace = true, optional = true }
+
+[dev-dependencies]
+eframe = { workspace = true, features = ["wgpu", "default_fonts"] }
+egui_kittest = { workspace = true, features = ["wgpu"] }
+image = { version = "0.25", default-features = false, features = ["png"] }
+
+[[example]]
+name = "panel"
+path = "examples/panel.rs"
+required-features = ["panel"]

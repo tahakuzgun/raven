@@ -1,20 +1,16 @@
-# Contributing
+# Contributing to FilmCraft
 
-Thanks for helping improve Raven Video Editor.
+Thanks for helping. Before you start:
 
-## Before opening a change
+1. Read **[AGENTS.md](AGENTS.md)**: the shared rules and the facts about this repository.
+2. **Never crash.** A crash loses someone's work, so this rule outranks feature work: no `unwrap()`,
+   `expect()`, `panic!`, `unreachable!`, `todo!` or `unimplemented!` in production code, and no `unsafe` outside `crates/platform`;
+   return `Result` and treat every input as hostile. See rule 13 of [AGENTS.md](AGENTS.md).
+3. Follow **[docs/contributing.md](docs/contributing.md)**: setup per OS, building and running,
+   the checks, commit conventions, and how to add commands, effects,
+   transitions, codecs, panels and assets.
 
-- Keep changes focused and explain the user-facing reason.
-- Do not add media, fonts, icons or other assets unless their license is documented and compatible with MIT or Apache-2.0 distribution. Prefer original or CC0 assets.
-- Do not include private paths, credentials, personal projects, or identifying example data.
-- Keep CLI help and documentation in English first. Add Turkish translations in the corresponding Turkish documentation.
-- Preserve the command-line render path so frame, contact-sheet and MP4 rendering work without opening a window.
+More reading: [docs/architecture.md](docs/architecture.md), [docs/testing.md](docs/testing.md),
+[docs/agents.md](docs/agents.md), [ROADMAP.md](ROADMAP.md).
 
-## Build
-
-```powershell
-$env:CARGO_BUILD_JOBS = '3'
-cargo build --release
-```
-
-Please describe the platform, graphics adapter, FFmpeg version, and commands used to verify rendering.
+Contributions are licensed under MIT OR Apache-2.0, the project licence.

@@ -1,0 +1,1 @@
+Yalnız dosya adları (boş dosyalar): kale_sablon testleri poz/dizi varlığını adla kontrol eder. Kaynak: Studyo/public/kisa/kp2.

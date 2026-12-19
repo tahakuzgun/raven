@@ -1,0 +1,28 @@
+[package]
+name = "raven-cli"
+edition.workspace = true
+version.workspace = true
+
+[[bin]]
+name = "raven"
+path = "src/main.rs"
+
+[dependencies]
+anyhow.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+fontdue = "0.9"
+libloading = "0.9"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp"] }
+raven-calisma.workspace = true
+raven-model.workspace = true
+raven-sahne.workspace = true
+raven-gpu.workspace = true
+raven-ses.workspace = true
+raven-yardimci.workspace = true
+raven-indirici.workspace = true
+raven-gorsel.workspace = true
+raven-disk.workspace = true
+raven-sesed.workspace = true
+raven-yz.workspace = true
+raven-altyazi.workspace = true

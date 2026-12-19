@@ -1,0 +1,7 @@
+{
+  "vurus": { "dosya": "vurus", "seviye": 0.16 },
+  "eldiven": { "dosya": "es_eldiven", "seviye": 0.26 },
+  "ag": { "dosya": "ag", "seviye": 0.26 },
+  "duduk": { "dosya": "duduk", "seviye": 0.2 },
+  "kafa": { "dosya": "kafa", "seviye": 0.28 }
+}

@@ -1,0 +1,37 @@
+{
+  "tur": "kenar",
+  "ayak": {
+    "y_arka": 1180,
+    "y_on": 1500,
+    "x": [
+      40,
+      1040
+    ]
+  },
+  "boy": {
+    "arka": 389,
+    "on": 389
+  },
+  "yasak": [
+    [
+      0,
+      0,
+      1080,
+      1100
+    ]
+  ],
+  "cerceve": {
+    "x": 540,
+    "y": 640,
+    "olcek0": 1.6,
+    "olcek1": 1.64
+  },
+  "cizgiler": [
+    922,
+    1039,
+    1090,
+    1239,
+    1295
+  ],
+  "not": "yedek kulübesi önü çim; çim 1147'de başlar, koltuklar 1090'da biter. çizgiler renk analizi: açık bant 917-927 (922), kulübe/koltuk üst 1039, alt 1090, beyaz saha çizgileri 1239 ve 1295. boy: s.py H=630 / ölçek 1.62 = 389."
+}

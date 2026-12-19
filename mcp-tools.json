@@ -1,0 +1,456 @@
+{
+  "server": {
+    "name": "raven",
+    "version": "0.1.0"
+  },
+  "protocolVersion": "2025-06-18",
+  "tools": [
+    {
+      "description": "ASIL DÜZENLEME ARACI. Video kurarken ve değiştirirken bunu kullan: betik yazma, proje JSON'unu elle yazma. Bir sahneyi TEK çağrıda bütün olarak yaz, dönen kare şeridine bak, sonra düzeltmeleri TEK TEK yap (katman satırı ya da maç verisinde veri satırı); düzeltme için sahneyi baştan yazma. Eski videodan ornek ile örnek al, kopyalama. Yanıt yalnız değişen sahneleri, sorunlarını ve şeridi döndürür. Yanlış olursa raven_geri_al. Yeni video: ilk satır yeni \"Ad\" [dikey] [kategori=\"Kanal/Alt\"].\n\nHer satır bir iş. Aynı kimlik tekrar yazılırsa güncellenir. # ile başlayan satır atlanır.\nsahne <id> [süre] [gecis=0.5] [kamera=yaklas|uzaklas|sola|saga|yok] [ad=\"..\"] [once=<id>|sonra=<id>]\n  (yeni sahne sona eklenir; süre değişince sonrakiler ve sesleri kayar)\narka <sahne> <resim|#renk> [hareket=..]            tam ekran zemin\nzemin <sahne> <resim> [yakin=0.0..1.0]             tam kaplayan arka plan, süre boyunca %2,5 yavaş yakınlaşma\nkoy <sahne>/<id> <poz>[,<poz>...] [yer=sol|orta|sag|0..1] [derin=0..1] [t=a:b] [gir=..] [ayna] [golge=yok] [boy=]\n  haritaya göre ayak hizalı karakter; gölge ayrı katman\nresim|video <sahne>/<id> <dosya> [en= boy=]        dosya proje içine kopyalanır\nyazi <sahne>/<id> \"metin\\nikinci satır\" [stil=baslik|alt|vurgu|not] [boyut= renk= hiza= font=dosya.ttf]\n  [cizgi=#renk kalinlik= dusus= vurgu=#renk (metinde *kelime* vurgulanır)]\naltyazi <kelimeler.json> [bas= boyut= y= font= renk= vurgu= cizgi= kalinlik= dusus= harf=]   karaoke altyazı, bütün sahnelere\nrenk <sahne>/<id> #rrggbb [en= boy=]\nsekil <sahne>/<id> \"M0 0 L100 0\" [dolgu= cizgi= kalinlik= ciz=0:0,1:1]\nefekt <sahne>/<id> parilti|renk|dalga|ates|huzme [guc= esik= ...]\nyagmur <sahne>/<id> [guc=]   |  toz <sahne>/<id>\ndizi <sahne>/<id> <önek|a.png,b.png,..> [fps=8] [kip=dongu|gitgel|bir] [en= boy=]   kare dizisi (önek_1, önek_2 ...; hazır efekt dizisi de bu)\nyuruyen <sahne>/<id> <kim> [fps=8] [en= boy=]   4 pozlu yürüme/koşu döngüsü (kim_kosA, C, B, D)\nagiz <sahne>/<id> <kapali.png> <acik.png> <kelimeler.json> [fps=12] [bas=sn]   konuşan ağız (kelime aralıklarında açılıp kapanır)\nbagla <sahne>/<id> <sahne>/<hedef> [dx=0] [dy=0]   elde tutulan nesne: konumu hedefi izler  |  bagla <sahne>/<id> yok\nmac <sahne>/<id> saha|kale|kafa|serit <veri.json | {json}>   maç motoru (veri biçimi RavenStudio/MAC.md)\n<sahne>/<id> anahtar=değer...                      var olan katmanı değiştir\nveri <sahne>/<id> <yol> <değer|sil>                 maç verisinde TEK alanı düzelt (veri g1/saha oyuncular.baris.cevrim 2.6)\nornek \"Proje adı\" [sahne]                           eski videoyu örnek almak için kısa döküm (değiştirmez)\nOrtak: x= y= (nesnenin ORTASI; piksel ya da %) olcek= donme= opaklik= sira=ust|alt|<n> gizle goster\n  gir=belir|yuksel|in|soldan|sagdan|patla|buyu[@başlama][:süre]  cik=belir|asagi|yukari|sola|saga|kucul[@t][:süre]\n  hareket=yaklas|uzaklas|sola|saga|yukari|asagi|nefes|suzul|salla|titre[:güç]   (gir/cik/hareket=yok kaldırır)\n  Anahtar kare: x=0:100,2:300  (saniye:değer, sahne saati)\nses <iz> <dosya> [bas=sn|<sahne>|<sahne>+1.5] [sure= seviye= giris= cikis= ofset= dongu]\nses <iz> <no> anahtar=değer...                     klibi değiştir\nsil <sahne> | sil <sahne>/<id> | sil ses:<iz>/<no>\nkopya <sahne> <yeni> [once=|sonra=]                |  al \"Proje adı\" <sahne> [yeni]   (eski işten sahne al)\nproje [ad= arka=#rrggbb fps=]",
+      "inputSchema": {
+        "properties": {
+          "bak": {
+            "default": true,
+            "description": "Değişen yerin kare şeridini döndür.",
+            "type": "boolean"
+          },
+          "goster": {
+            "default": false,
+            "description": "Taha'nın penceresinde o bölümü oynat.",
+            "type": "boolean"
+          },
+          "komutlar": {
+            "description": "Satır satır kısa komutlar.",
+            "type": "string"
+          },
+          "proje": {
+            "description": "Proje dosyasının tam yolu (*.raven.json). Boş bırakılırsa Taha'nın o an açık projesi kullanılır.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "komutlar"
+        ],
+        "type": "object"
+      },
+      "name": "raven_yap"
+    },
+    {
+      "description": "Taha'nın programda şu an ne gördüğünü verir: açık proje, zaman, sahne, katman, seçili aralık, açık not sayısı. 'Burada', 'şu an', 'ekranda' denince ya da işe başlarken önce bunu kullan.",
+      "inputSchema": {
+        "properties": {},
+        "type": "object"
+      },
+      "name": "raven_durum"
+    },
+    {
+      "description": "Raven'da bilinen projeleri listeler (ad, kategori, dosya yolu). Hangi projeyle çalışılacağı belli değilse kullan.",
+      "inputSchema": {
+        "properties": {},
+        "type": "object"
+      },
+      "name": "raven_projeler"
+    },
+    {
+      "description": "Projenin kısa özetini verir: süre, boyut, fps, ses izleri, sahne listesi. 't' verilirse o andaki aktif sahnelerin katmanlarını da (kimlik, tür, kaynak, x, y, ölçek, saydamlık) listeler. Düzenlemeden önce ve proje hakkında soru gelince ilk bunu kullan. Tam JSON'dan ucuzdur.",
+      "inputSchema": {
+        "properties": {
+          "proje": {
+            "description": "Proje dosyasının tam yolu (*.raven.json). Boş bırakılırsa Taha'nın o an açık projesi kullanılır.",
+            "type": "string"
+          },
+          "t": {
+            "description": "Bakılacak an (sn). Verilirse aktif sahnelerin katmanları da döner.",
+            "type": "number"
+          }
+        },
+        "type": "object"
+      },
+      "name": "raven_ozet"
+    },
+    {
+      "description": "Tek bir sahnenin tam JSON'unu verir (katmanlar, anahtar kareler, kamera dahil). Bir sahneyi ayrıntılı incelemek ya da düzenlemeden önce kullan.",
+      "inputSchema": {
+        "properties": {
+          "proje": {
+            "description": "Proje dosyasının tam yolu (*.raven.json). Boş bırakılırsa Taha'nın o an açık projesi kullanılır.",
+            "type": "string"
+          },
+          "sahne": {
+            "description": "Sahne kimliği (id).",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sahne"
+        ],
+        "type": "object"
+      },
+      "name": "raven_sahne"
+    },
+    {
+      "description": "Verilen andaki kareyi PNG resim olarak verir. 'son' verilirse t-son arasından 'adet' kare tek şeritte döner (hareketi görmek için ucuz yol). Bir sahne doğru mu, yazı okunuyor mu, renk tutuyor mu diye görmek için kullan. Her kare pahalıdır: yalnız gerektiğinde, birkaç kare ile sınırlı.",
+      "inputSchema": {
+        "properties": {
+          "adet": {
+            "description": "Şeritteki kare sayısı.",
+            "maximum": 24,
+            "minimum": 2,
+            "type": "integer"
+          },
+          "genislik": {
+            "default": 960,
+            "description": "Görüntü genişliği (px).",
+            "maximum": 1920,
+            "minimum": 160,
+            "type": "integer"
+          },
+          "proje": {
+            "description": "Proje dosyasının tam yolu (*.raven.json). Boş bırakılırsa Taha'nın o an açık projesi kullanılır.",
+            "type": "string"
+          },
+          "son": {
+            "description": "Verilirse şerit: t'den buraya.",
+            "type": "number"
+          },
+          "t": {
+            "description": "Kare zamanı (proje saati, sn).",
+            "type": "number"
+          }
+        },
+        "required": [
+          "t"
+        ],
+        "type": "object"
+      },
+      "name": "raven_kare"
+    },
+    {
+      "description": "Projede sorun arar. Hızlı tarama: eksik dosyalar, sahneler arası boşluk ve çakışma, boş sahneler, görünmez katmanlar, güvenli alan dışına taşan yazılar, ses boşluğu ve kısa ses dosyaları. 'derin' true ise kareleri de tarar: siyah ekran, magenta leke, 1 sn'den uzun donuk görüntü (dakikalar sürebilir). Düzenlemeden sonra ve 'sorun var mı' denince kullan.",
+      "inputSchema": {
+        "properties": {
+          "derin": {
+            "default": false,
+            "description": "true ise kare taraması da yapılır (yavaş).",
+            "type": "boolean"
+          },
+          "proje": {
+            "description": "Proje dosyasının tam yolu (*.raven.json). Boş bırakılırsa Taha'nın o an açık projesi kullanılır.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "raven_denetle"
+    },
+    {
+      "description": "Projeyi komutlarla değiştirir: katman, sahne, anahtar kare, ses, proje ayarı. Projeyi elle yazma, her değişiklik bu komutlarla yapılır. Komutlar sırayla uygulanır. Biri hata verirse hiçbir değişiklik kaydedilmez ve hata hangi komutta olduğunu söyler. Başarıda her komutun Türkçe açıklaması döner. Önce raven_ozet ya da raven_sahne ile kimlikleri doğrula. Yanlış olursa raven_geri_al.\n\nHer komut bir JSON nesnesidir, 'komut' alanı türünü belirler:\n\n1. katman_degistir: katmanın bir alanını değiştirir. Örnek: {\"komut\":\"katman_degistir\",\"sahne\":\"giris\",\"katman\":\"logo\",\"alan\":\"x\",\"deger\":120}\n- x, y, olcek (iki ölçeği birden), olcek_x, olcek_y, donme (derece), opaklik: sayı ya da anahtar kare listesi. Liste örneği: \"deger\":[{\"t\":0,\"d\":0},{\"t\":2,\"d\":100,\"e\":\"yumusak\"}]. t sahnenin süren saati (kayma dahil), d değer, e bu andan sonraki geçiş (dogrusal, yumusak, basamak).\n- gorunur, kilitli, ekran (true/false), ad (metin), karisim (normal, ekran, carp, ekle), merkez [x,y], maske, davranislar (dizi).\n- İçerik alanları (içerik türüne göre): kaynak, metin, renk, boyut, font, hiza (sol, orta, sag). Örnek: {\"komut\":\"katman_degistir\",\"sahne\":\"giris\",\"katman\":\"baslik\",\"alan\":\"metin\",\"deger\":\"Yeni başlık\"}\n- icerik: içeriğin tamamını değiştirir. Örnek: \"deger\":{\"tur\":\"yazi\",\"metin\":\"Merhaba\",\"boyut\":64,\"renk\":\"#ffffff\",\"font\":\"\",\"hiza\":\"orta\"}\n\n2. katman_ekle: sahneye katman ekler. sira isteğe bağlı (0 en alt). Katman nesnesi: id (zorunlu, sahnede benzersiz), ad, icerik (zorunlu), x, y, olcek_x, olcek_y, donme, opaklik (sayı ya da liste), merkez, karisim, ekran, davranislar. Örnek: {\"komut\":\"katman_ekle\",\"sahne\":\"giris\",\"sira\":3,\"katman\":{\"id\":\"logo\",\"ad\":\"Logo\",\"x\":960,\"y\":540,\"icerik\":{\"tur\":\"resim\",\"kaynak\":\"logo.png\",\"w\":300,\"h\":300}}}\n\n3. katman_sil: {\"komut\":\"katman_sil\",\"sahne\":\"giris\",\"katman\":\"logo\"}\n\n4. katman_sirala: katmanı listede başka sıraya taşır (0 en alt, ilk çizilir). Örnek: {\"komut\":\"katman_sirala\",\"sahne\":\"giris\",\"katman\":\"logo\",\"sira\":5}\n\n5. anahtar_koy: tek bir anahtar kare koyar (1/60 sn içinde varsa onu değiştirir). t sahne başından saniye; kaymayı sistem ekler. alan: x, y, olcek, olcek_x, olcek_y, donme, opaklik. yumusak true ise bu andan sonrası yumuşak geçer. Örnek: {\"komut\":\"anahtar_koy\",\"sahne\":\"giris\",\"katman\":\"logo\",\"alan\":\"opaklik\",\"t\":1.5,\"deger\":1,\"yumusak\":true}\n\n6. sahne_ekle: yeni sahne (id benzersiz). Alanlar: id, ad, bas, sure (zorunlu); gecis (sn), kayma, kamera, parlaklik, katmanlar. Örnek: {\"komut\":\"sahne_ekle\",\"sahne\":{\"id\":\"bolum2\",\"ad\":\"Bölüm 2\",\"bas\":12,\"sure\":8,\"katmanlar\":[]}}\n\n7. sahne_degistir: alan: ad, bas, sure, gecis, kayma, kamera, parlaklik. Örnek: {\"komut\":\"sahne_degistir\",\"sahne\":\"giris\",\"alan\":\"sure\",\"deger\":10}\n\n8. sahne_sil: {\"komut\":\"sahne_sil\",\"sahne\":\"giris\"}\n\n9. sahne_kopyala: sahneyi derin kopyalar, yeni kimlik ve başlangıç verir. Örnek: {\"komut\":\"sahne_kopyala\",\"sahne\":\"giris\",\"yeni_id\":\"giris2\",\"bas\":20}\n\n10. ses_klip_ekle: iz (ses izinin adı) içine klip ekler. Klip alanları: kaynak, bas, sure (zorunlu); ofset, seviye (0..1, varsayılan 1), giris, cikis (sn), dongu. Örnek: {\"komut\":\"ses_klip_ekle\",\"iz\":\"Muzik\",\"klip\":{\"kaynak\":\"muzik.mp3\",\"bas\":0,\"sure\":30,\"seviye\":0.8,\"giris\":1,\"cikis\":2}}\n\n11. ses_klip_degistir: sira, izdeki klibin sırası (0'dan). alan: kaynak, bas, sure, ofset, seviye, giris, cikis, dongu. Örnek: {\"komut\":\"ses_klip_degistir\",\"iz\":\"Muzik\",\"sira\":0,\"alan\":\"sure\",\"deger\":20}\n\n12. ses_klip_sil: {\"komut\":\"ses_klip_sil\",\"iz\":\"Muzik\",\"sira\":0}\n\n13. proje_degistir: alan: ad, kategori, etiketler, genislik, yukseklik, fps, arka (#rrggbb), perde (sayı ya da liste, 0..1 karartma), klasorler. Örnek: {\"komut\":\"proje_degistir\",\"alan\":\"fps\",\"deger\":60}\n\nİçerik türleri (icerik.tur): resim (kaynak, w, h), ikipoz (a, b), duz (renk, w, h), video (kaynak, ofset), sekil (yol, dolgu, cizgi, kalinlik), yazi (metin, font, boyut, renk, hiza), panorama, su, yagmur (guc), toz (x, y, w, h), buhar, kus, grup (katmanlar), betik (ad, ayar). Renkler #rrggbb.",
+      "inputSchema": {
+        "properties": {
+          "komutlar": {
+            "description": "Sırayla uygulanacak komutlar. Her biri 'komut' alanıyla türünü belirtir; ayrıntı açıklamada.",
+            "items": {
+              "properties": {
+                "alan": {
+                  "description": "Değiştirilecek alan adı.",
+                  "type": "string"
+                },
+                "bas": {
+                  "description": "Başlangıç (sn).",
+                  "type": "number"
+                },
+                "deger": {
+                  "description": "Yeni değer: sayı, metin, liste ya da nesne."
+                },
+                "iz": {
+                  "description": "Ses izinin adı.",
+                  "type": "string"
+                },
+                "katman": {
+                  "description": "Katman kimliği (metin). katman_ekle'de tam katman nesnesi."
+                },
+                "klip": {
+                  "description": "Ses klibi nesnesi (kaynak, bas, sure, ...).",
+                  "type": "object"
+                },
+                "komut": {
+                  "enum": [
+                    "katman_degistir",
+                    "katman_ekle",
+                    "katman_sil",
+                    "katman_sirala",
+                    "anahtar_koy",
+                    "sahne_ekle",
+                    "sahne_degistir",
+                    "sahne_sil",
+                    "sahne_kopyala",
+                    "ses_klip_ekle",
+                    "ses_klip_degistir",
+                    "ses_klip_sil",
+                    "proje_degistir"
+                  ],
+                  "type": "string"
+                },
+                "sahne": {
+                  "description": "Sahne kimliği (metin). sahne_ekle'de tam sahne nesnesi."
+                },
+                "sira": {
+                  "description": "Sıra (0 en alt / ilk).",
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "t": {
+                  "description": "Sahne saati (sn), anahtar_koy için.",
+                  "type": "number"
+                },
+                "yeni_id": {
+                  "description": "sahne_kopyala için yeni sahne kimliği.",
+                  "type": "string"
+                },
+                "yumusak": {
+                  "description": "anahtar_koy: yumuşak geçiş.",
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "komut"
+              ],
+              "type": "object"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "proje": {
+            "description": "Proje dosyasının tam yolu (*.raven.json). Boş bırakılırsa Taha'nın o an açık projesi kullanılır.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "komutlar"
+        ],
+        "type": "object"
+      },
+      "name": "raven_duzenle"
+    },
+    {
+      "description": "Projede son yapılan düzenlemeyi geri alır (son yedeğe döner). Taha 'geri al', 'olmadı' dediğinde ya da yanlış bir düzenlemeden sonra kullan.",
+      "inputSchema": {
+        "properties": {
+          "proje": {
+            "description": "Proje dosyasının tam yolu (*.raven.json). Boş bırakılırsa Taha'nın o an açık projesi kullanılır.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "raven_geri_al"
+    },
+    {
+      "description": "Taha'nın ekranını verilen ana götürür: program o anı açar. Bir sorunu, bir yeri ya da bir değişikliği Taha'ya göstermek istediğinde kullan. Projeyi değiştirmez.",
+      "inputSchema": {
+        "properties": {
+          "mesaj": {
+            "description": "Ekranda gösterilecek kısa not.",
+            "type": "string"
+          },
+          "proje": {
+            "description": "Proje dosyasının tam yolu (*.raven.json). Boş bırakılırsa Taha'nın o an açık projesi kullanılır.",
+            "type": "string"
+          },
+          "t": {
+            "description": "Gidilecek an (sn).",
+            "type": "number"
+          }
+        },
+        "required": [
+          "t"
+        ],
+        "type": "object"
+      },
+      "name": "raven_git"
+    },
+    {
+      "description": "Taha'nın projeye bıraktığı açık notları listeler (zaman, konum, metin). 'Notları bak' denince ya da bir düzeltmeden önce kullan.",
+      "inputSchema": {
+        "properties": {
+          "proje": {
+            "description": "Proje dosyasının tam yolu (*.raven.json). Boş bırakılırsa Taha'nın o an açık projesi kullanılır.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "raven_notlar"
+    },
+    {
+      "description": "Bir notu çözüldü olarak işaretler ve yapılanı yazar. Notu düzelttikten sonra kullan.",
+      "inputSchema": {
+        "properties": {
+          "cevap": {
+            "description": "Ne yapıldığı, kısa Türkçe.",
+            "type": "string"
+          },
+          "id": {
+            "description": "Notun numarası (raven_notlar'dan).",
+            "type": "integer"
+          },
+          "proje": {
+            "description": "Proje dosyasının tam yolu (*.raven.json). Boş bırakılırsa Taha'nın o an açık projesi kullanılır.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "cevap"
+        ],
+        "type": "object"
+      },
+      "name": "raven_not_coz"
+    },
+    {
+      "description": "Rust ile 2D sahne yazar ve derler. Dosya proje klasöründe betik/<ad>.rs olarak yazılır. Dosyanın içeriği şöyle olmalı:\nuse raven_sahne::*;\nfn ciz(g: &Girdi) -> Vec<Cizim> { vec![ /* Cizim değerleri */ ] }\nraven_sahne::sahne!(ciz);\n\nGirdi alanları: t (sahnenin kendi saati, sn), suren (kamera ve hareket saati), sure (sahne süresi), genislik, yukseklik (px), ayar (katmanın ayar alanından gelen JSON).\nCizim türleri: Resim{kaynak, mat, boyut, opaklik, karisim, maske, ikinci}; Dortgen{mat, boyut, boya, opaklik, karisim, maske}; Yol{mat, komutlar, dolgu, cizgi, opaklik, karisim}; Yazi{mat, metin, font, boyut, boya, hiza, opaklik, karisim}; Su{kaynak, mat, alan, genlik, t, tam}; Video{kaynak, t, mat, boyut, opaklik, karisim, maske}; Cizgiler{mat, parcalar, renk, opaklik, karisim, tek_ortu}; Noktalar{mat, noktalar, karisim}; Grup{icerik, opaklik, karisim, parlaklik, bulanik, taban, kirp}.\nBoya: Renk(renk(\"#rrggbb\")), Gecis{p0, p1, duraklar}, DaireGecis{merkez, yaricap, duraklar}.\nYardımcılar: renk(\"#rrggbb\"), Mat::BIRIM, Mat::otele(x, y), Mat::olcekle(x, y), Mat::dondur(derece), Mat::merkezli(ox, oy, m), m1.carp(m2), ss(a, b, x), rastgele(tohum).\nDerleme hatası olursa hata döner: derleyici mesajına göre düzeltip yeniden yaz. Projeye katman olarak eklemek için raven_duzenle ile katman_ekle kullan: \"katman\":{\"id\":\"x\",\"ad\":\"X\",\"icerik\":{\"tur\":\"betik\",\"ad\":\"<ad>\"}}. Düz katmanlar için Rust gerekmez.",
+      "inputSchema": {
+        "properties": {
+          "ad": {
+            "description": "Dosya adı: yalnız harf, rakam ve _ (örn. Muhafiz1).",
+            "type": "string"
+          },
+          "kaynak": {
+            "description": "Rust kaynak kodu (ayrıntı açıklamada).",
+            "type": "string"
+          },
+          "proje": {
+            "description": "Proje dosyasının tam yolu (*.raven.json). Boş bırakılırsa Taha'nın o an açık projesi kullanılır.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ad",
+          "kaynak"
+        ],
+        "type": "object"
+      },
+      "name": "raven_betik_yaz"
+    },
+    {
+      "description": "Projeyi MP4 olarak render eder. SADECE Taha açıkça MP4 istediğinde kullan. Düzenleme bitince, 'bitti' denince ya da kendiliğinden çağırma.",
+      "inputSchema": {
+        "properties": {
+          "bas": {
+            "description": "Başlangıç (sn). Boşsa 0.",
+            "type": "number"
+          },
+          "cikti": {
+            "description": "Çıkış dosyası yolu. Boşsa varsayılan.",
+            "type": "string"
+          },
+          "proje": {
+            "description": "Proje dosyasının tam yolu (*.raven.json). Boş bırakılırsa Taha'nın o an açık projesi kullanılır.",
+            "type": "string"
+          },
+          "son": {
+            "description": "Bitiş (sn). Boşsa proje sonu.",
+            "type": "number"
+          }
+        },
+        "type": "object"
+      },
+      "name": "raven_aktar"
+    },
+    {
+      "description": "İndirici sekmesi: YouTube, Instagram, TikTok, X ve yüzlerce siteden video ya da ses indirir (yt-dlp). Argümanlar: <url> [--mp4|--mp3|--m4a|--wav] [--cozunurluk 720|1080|en] [--kalite 128|192|320] [--klasor <yol>] [--aralik 1:00-2:30] (yalnız o bölüm) [--cerez firefox|chrome|edge] (giriş isteyen site) [--liste] [--altyazi] [--resim] [--bilgi] (indirmeden başlık, süre, biçimler). 403 hatası alırsan yt-dlp eskidir; argumanlar [\"--guncelle\"] ile güncelle.",
+      "inputSchema": {
+        "properties": {
+          "argumanlar": {
+            "description": "Komutun argümanları, sırayla (ör. [\"donustur\", \"C:/a.png\", \"--bicim\", \"webp\"]).",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "argumanlar"
+        ],
+        "type": "object"
+      },
+      "name": "raven_indir"
+    },
+    {
+      "description": "Görsel sekmesi. İşlemler: sikistir <dosya|klasör>... [--seviye 0..6] [--cikti klasör] (PNG kayıpsız) | donustur <dosya|klasör>... [--bicim png|jpg|webp] [--kalite 1..100] [--boyut N] [--yuzde N] [--cikti klasör] | anahtarla <dosya|klasör>... [--cikti klasör] [--onek ö] [--kirpma] (magenta zemini saydam yapar) | kes <sayfa>... [--onek ö] [--boy 900] [--cikti klasör] [--json] (çizim sayfasından figürleri ayırır, kenara değeni KESİK diye bildirir).",
+      "inputSchema": {
+        "properties": {
+          "argumanlar": {
+            "description": "Komutun argümanları, sırayla (ör. [\"donustur\", \"C:/a.png\", \"--bicim\", \"webp\"]).",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "argumanlar"
+        ],
+        "type": "object"
+      },
+      "name": "raven_gorsel"
+    },
+    {
+      "description": "Disk sekmesi. tara <klasör> [--ilk 50] (en büyük klasör ve dosyalar) | onbellek [klasör] (bilinen önbellekler; klasör verilmezse sistem geneli) [--uygula] | kopya <klasör> (içeriği aynı dosyalar) [--uygula]. --uygula olmadan hiçbir şey silinmez; --uygula Geri Dönüşüm Kutusu'na taşır ve ancak kullanıcı açıkça isterse kullanılmalı.",
+      "inputSchema": {
+        "properties": {
+          "argumanlar": {
+            "description": "Komutun argümanları, sırayla (ör. [\"donustur\", \"C:/a.png\", \"--bicim\", \"webp\"]).",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "argumanlar"
+        ],
+        "type": "object"
+      },
+      "name": "raven_disk"
+    },
+    {
+      "description": "Ekran yakalama (ShareX benzeri). ekran [--monitor N] [--cikti yol.png] | bolge x y w h [--cikti yol] | pencere (etkin pencere) | renk (imleç altındaki renk) | ocr <resim> [--dil tr-TR] (resimdeki yazı) | kayit-basla [--monitor N | --bolge x,y,w,h] [--fps 30] [--gif] [--mikrofon] [--sure sn] | kayit-dur | gecmis [--son N] | monitorler. Son satır dosya yolu. Kullanıcının ekranını yakalar: yalnız kullanıcı istediğinde kullan.",
+      "inputSchema": {
+        "properties": {
+          "argumanlar": {
+            "description": "Komutun argümanları, sırayla (ör. [\"donustur\", \"C:/a.png\", \"--bicim\", \"webp\"]).",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "argumanlar"
+        ],
+        "type": "object"
+      },
+      "name": "raven_yakala"
+    },
+    {
+      "description": "Ses sekmesi. bilgi <dosya> [--lufs] | kes <dosya> <a> <b> [--cikti x.wav] [--fade 0.05] [--sessizlik-kirp] | normallestir <dosya> --lufs -14 [--cikti x] | donustur <dosya|klasör>... --bicim wav|mp3|m4a|ogg|flac [--kalite 192] [--kanal mono|stereo] [--cikti klasör] | konusma <dosya> [--esik -40] [--json] (konuşma bölgeleri) | dalga <dosya> [--cikti dalga.png] (dalga resmi).",
+      "inputSchema": {
+        "properties": {
+          "argumanlar": {
+            "description": "Komutun argümanları, sırayla (ör. [\"donustur\", \"C:/a.png\", \"--bicim\", \"webp\"]).",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "argumanlar"
+        ],
+        "type": "object"
+      },
+      "name": "raven_ses"
+    }
+  ]
+}

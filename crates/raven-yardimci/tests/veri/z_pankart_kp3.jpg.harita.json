@@ -1,0 +1,35 @@
+{
+  "tur": "pankart",
+  "ayak": {
+    "y_arka": 1278,
+    "y_on": 1328,
+    "x": [
+      40,
+      1040
+    ]
+  },
+  "boy": {
+    "arka": 667,
+    "on": 667
+  },
+  "yasak": [
+    [
+      0,
+      0,
+      1080,
+      1268
+    ]
+  ],
+  "cerceve": {
+    "x": 540,
+    "y": 1060,
+    "olcek0": 1.12,
+    "olcek1": 1.16
+  },
+  "cizgiler": [
+    1131,
+    1189,
+    1248
+  ],
+  "not": "z_pankart_kp3.jpg renk analizi: açık gri korkuluk üst çizgisi 1131-1152, koyu bariyer 1153'ten başlar, beyaz korkuluk çizgileri 1189 ve 1248, çim 1269'da başlar. ayak bandı s.py ayak=1480 geri çevrildi (1278-1328). boy: s.py H=760 / ölçek 1.14 = 667."
+}

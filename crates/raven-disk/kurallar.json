@@ -1,0 +1,118 @@
+[
+  {
+    "tur": "ad_yan",
+    "ad": "Rust target",
+    "desen": "target",
+    "yan": "Cargo.toml",
+    "aciklama": "Cargo derleme çıktılarıdır; silinirse sonraki derleme baştan yapılır ve uzun sürer, program etkilenmez.",
+    "secilebilir": true,
+    "varsayilan": true
+  },
+  {
+    "tur": "yol_alti",
+    "ad": "Raven derleme (C:\\RavenYapi)",
+    "kok": "C:\\RavenYapi",
+    "desen": "",
+    "aciklama": "Raven'ın ortak derleme klasörüdür; silinirse sonraki derleme baştan yapılır ve uzun sürer, program etkilenmez.",
+    "secilebilir": true,
+    "varsayilan": true
+  },
+  {
+    "tur": "ad",
+    "ad": "__pycache__",
+    "desen": "__pycache__",
+    "aciklama": "Python'ın derlenmiş bayt kod önbelleğidir; silinirse Python dosyaları ilk çalıştırmada yeniden derlenir.",
+    "secilebilir": true,
+    "varsayilan": true
+  },
+  {
+    "tur": "ad",
+    "ad": "node_modules",
+    "desen": "node_modules",
+    "aciklama": "Node paketlerinin kurulu kopyasıdır; silinirse proje yeniden npm install ister, bu yüzden yalnız listelenir.",
+    "secilebilir": false,
+    "varsayilan": false
+  },
+  {
+    "tur": "mutlak",
+    "ad": "Kullanıcı Temp",
+    "yol": "%TEMP%",
+    "icerik": true,
+    "aciklama": "Programların geçici dosyalarıdır; silinirse açık programların geçici işleri bozulabilir, Temp klasörünün kendisi kalır.",
+    "secilebilir": true,
+    "varsayilan": true
+  },
+  {
+    "tur": "mutlak",
+    "ad": "Yerel Temp",
+    "yol": "%LOCALAPPDATA%\\Temp",
+    "icerik": true,
+    "aciklama": "Programların yerel geçici dosyalarıdır; silinirse açık programların geçici işleri bozulabilir, Temp klasörünün kendisi kalır.",
+    "secilebilir": true,
+    "varsayilan": true
+  },
+  {
+    "tur": "mutlak",
+    "ad": "npm önbelleği",
+    "yol": "%LOCALAPPDATA%\\npm-cache",
+    "aciklama": "npm'in indirdiği paketlerin önbelleğidir; silinirse sonraki npm install paketleri yeniden indirir.",
+    "secilebilir": true,
+    "varsayilan": true
+  },
+  {
+    "tur": "mutlak",
+    "ad": "npm önbelleği (Roaming)",
+    "yol": "%APPDATA%\\npm-cache",
+    "aciklama": "npm'in indirdiği paketlerin önbelleğidir; silinirse sonraki npm install paketleri yeniden indirir.",
+    "secilebilir": true,
+    "varsayilan": true
+  },
+  {
+    "tur": "mutlak",
+    "ad": "pnpm paket deposu",
+    "yol": "%LOCALAPPDATA%\\pnpm\\store",
+    "aciklama": "pnpm'in indirdiği paketlerin önbelleğidir; silinirse sonraki kurulum paketleri yeniden indirir.",
+    "secilebilir": true,
+    "varsayilan": true
+  },
+  {
+    "tur": "mutlak",
+    "ad": "pnpm paket deposu (eski)",
+    "yol": "%LOCALAPPDATA%\\pnpm-store",
+    "aciklama": "pnpm'in indirdiği paketlerin önbelleğidir; silinirse sonraki kurulum paketleri yeniden indirir.",
+    "secilebilir": true,
+    "varsayilan": true
+  },
+  {
+    "tur": "mutlak",
+    "ad": "yarn önbelleği",
+    "yol": "%LOCALAPPDATA%\\Yarn\\Cache",
+    "aciklama": "Yarn'ın indirdiği paketlerin önbelleğidir; silinirse sonraki kurulum paketleri yeniden indirir.",
+    "secilebilir": true,
+    "varsayilan": true
+  },
+  {
+    "tur": "mutlak",
+    "ad": "pip önbelleği",
+    "yol": "%LOCALAPPDATA%\\pip\\Cache",
+    "aciklama": "pip'in indirdiği Python paketlerinin önbelleğidir; silinirse sonraki kurulum paketleri yeniden indirir.",
+    "secilebilir": true,
+    "varsayilan": true
+  },
+  {
+    "tur": "mutlak",
+    "ad": "Windows teslim optimizasyonu önbelleği",
+    "yol": "C:\\Windows\\SoftwareDistribution\\DeliveryOptimization",
+    "aciklama": "Windows güncelleme parçalarını komşu bilgisayarlarla paylaşmak için tutar; silinirse güncellemeler yeniden indirilebilir, yalnız listelenir.",
+    "secilebilir": false,
+    "varsayilan": false
+  },
+  {
+    "tur": "mutlak",
+    "ad": "Windows teslim optimizasyonu önbelleği (hizmet)",
+    "yol": "C:\\Windows\\ServiceProfiles\\NetworkService\\AppData\\Local\\Microsoft\\Windows\\DeliveryOptimization",
+    "aciklama": "Windows güncelleme parçalarını komşu bilgisayarlarla paylaşmak için tutar; silinirse güncellemeler yeniden indirilebilir, yalnız listelenir.",
+    "secilebilir": false,
+    "varsayilan": false
+  }
+]

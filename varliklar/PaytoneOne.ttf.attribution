@@ -1,0 +1,7 @@
+asset:        varliklar/PaytoneOne.ttf
+title:        Paytone One (Raven badge/label font)
+author:       Vernon Adams
+source:       Google Fonts, https://fonts.google.com/specimen/Paytone+One
+license:      OFL-1.1
+added:        2026-12-19 by Ajan A1
+notes:        Unmodified font from the Raven repository (varliklar/PaytoneOne.ttf); used by raven-yardimci's badge renderer (rozet) and kur.

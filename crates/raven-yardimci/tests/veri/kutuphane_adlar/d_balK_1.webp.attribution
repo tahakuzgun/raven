@@ -1,0 +1,7 @@
+asset:        crates/raven-yardimci/tests/veri/kutuphane_adlar/d_balK_1.webp
+title:        Raven test fixture: d_balK_1.webp
+author:       Raven project contributors
+source:       Original work: Raven repository test fixture (cizim/zemin test verisi)
+license:      MIT OR Apache-2.0
+added:        2026-12-19 by Ajan A1
+notes:        Fixture for raven-yardimci tests (poz_test, kale_sablon); copied with the crate from test_veri/raven.

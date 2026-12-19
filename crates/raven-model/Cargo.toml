@@ -1,0 +1,10 @@
+[package]
+name = "raven-model"
+edition.workspace = true
+version.workspace = true
+
+[dependencies]
+raven-sahne.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+anyhow.workspace = true
