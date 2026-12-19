@@ -7,6 +7,12 @@
 <p align="center"><b>GPU motion graphics and video editing in Rust, built to be driven by AI.</b></p>
 
 <p align="center">
+
+[![M8ven Score](https://m8ven.ai/badge/mcp/tahakuzgun-raven-video-editor-gk2nev?v=be04e94602e35fe8419cecbbfd32890c)](https://m8ven.ai/mcp/tahakuzgun-raven-video-editor-gk2nev?s=readme)
+
+</p>
+
+<p align="center">
   <a href="https://github.com/tahakuzgun/raven-video-editor/releases"><img src="https://img.shields.io/github/v/release/tahakuzgun/raven-video-editor?style=for-the-badge&color=f5a524&label=release" alt="Release"></a>
   <img src="https://img.shields.io/badge/rust-2024-dea584?style=for-the-badge&logo=rust&logoColor=white" alt="Rust 2024">
   <img src="https://img.shields.io/badge/GPU-wgpu-7c5cff?style=for-the-badge" alt="wgpu">
