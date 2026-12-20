@@ -39,7 +39,6 @@ All numbers were measured on one PC: Ryzen 5 9600X, Radeon RX 6700 XT, Windows 1
 | Export a 60 s 1080p30 piece, H.265 at the same quality and file size | **10.1 s** | 29.0 s, FilmCraft's own export path | **2.9× faster** |
 | Render a 30 s 1080p30 motion-graphics piece | **11.4 s**, peak 1.78 GiB | 96.5 s, peak 2.37 GiB, Remotion 4 | **8.5× faster**, 25% less memory |
 | One AI edit, from request to preview | **2.39 s** | 9.04 s, Remotion | **3.8× faster** |
-| Screenshot tray program, idle | **14 MB** of memory | 344 MB, ShareX 22.5 | **about 25× less** |
 
 Why it is fast:
 
@@ -53,8 +52,7 @@ Why it is fast:
   look at frames. That keeps both time and tokens down.
 
 The Remotion numbers come from [this benchmark](docs/benchmarks/remotion-vs-raven.md), which lists the
-commands, versions, raw results and limits. ShareX keeps a full application in memory; Raven's tray program
-only listens for hotkeys, so the comparison is about what stays resident while you work, not about features.
+commands, versions, raw results and limits.
 
 ## Tabs
 
@@ -81,9 +79,6 @@ only listens for hotkeys, so the comparison is about what stays resident while y
 The interface is in English, with Turkish as the second language. Raven follows the Windows display language
 and the setting can be changed in Settings. More languages will follow.
 
-There is also a small tray program for screenshots (`raven-yakala.exe`: region, full screen, window, MP4 or GIF
-recording, color picker, OCR). AI agents reach it through the `raven_yakala` MCP tool.
-
 ## Export paths in detail
 
 Same 60-second 1080p30 piece of a long video, H.265 at constant quality (QP 23):
@@ -97,8 +92,7 @@ Because of this gap, exporting with a Raven preset hands untouched Raven project
 as a clip gets a transition, an effect or a cut, FilmCraft's own export is used.
 
 The editor window itself is not small: about 450 MB with the library open and about 930 MB with a 56-second
-project on the timeline. It is meant to be opened when needed and closed afterwards, while the tray program
-stays resident.
+project on the timeline. It is meant to be opened when needed and closed afterwards.
 
 ## AI control (MCP)
 
