@@ -76,7 +76,7 @@ There are two MCP servers:
   timeline, effects, transitions, export). The user has to turn on "Let AI agents use this window" in the
   settings first; an agent never turns it on by itself.
 
-Example setup for Claude Code:
+A guide for agents, with every command, is in [RAVEN-AGENTS.md](RAVEN-AGENTS.md). Example setup for Claude Code:
 
 ```sh
 claude mcp add raven -- "C:\path\to\raven.exe" mcp
@@ -90,7 +90,7 @@ deletion goes to the Recycle Bin, and capture runs only when asked.
 Windows 11, Rust stable, FFmpeg and yt-dlp on `PATH`.
 
 ```sh
-cargo build --release -p filmcraft          # the window (RavenAtolye.exe)
+cargo build --release -p filmcraft          # the window (RavenAtolye.exe, installed as RavenStudio.exe)
 cargo build --release -p raven-cli          # the command line and MCP server (raven.exe)
 cargo build --release -p raven-yakala-app   # the capture tray program (raven-yakala.exe)
 ```
@@ -108,22 +108,4 @@ Bug reports are welcome.
 MIT OR Apache-2.0, the same as FilmCraft. See [LICENSE-MIT](LICENSE-MIT), [LICENSE-APACHE](LICENSE-APACHE)
 and [NOTICE](NOTICE). Raven is based on FilmCraft by the ArtCraft team. It is not an ArtCraft product and is
 not endorsed by them; the ArtCraft brand files are not included in this repository. Third-party material is
-listed in [ATTRIBUTION.md](ATTRIBUTION.md) and [UCUNCU-TARAF.md](UCUNCU-TARAF.md).
-
-<details>
-<summary><b>Türkçe</b></summary>
-
-Raven, bir çizgi film futbol kanalı için yazılmış GPU hareketli grafik editörü olarak başladı. Şimdi tek
-pencerede sekmeler var: video düzenleme, ses kesme, indirme, resim küçültme, disk temizliği ve ekran
-yakalama. Her sekmeyi bir yapay zekâ ajanı da MCP üzerinden kullanabiliyor.
-
-Video düzenleyicisi [FilmCraft](https://github.com/storytold/filmcraft) üzerine kurulu (MIT OR Apache-2.0).
-Raven projesi FilmCraft zaman çizelgesinde sahne başına bir klip olarak açılıyor. Geçiş, efekt ve keyframe
-sahne sahne eklenebiliyor. Düzenlenmemiş Raven projeleri Raven'ın kendi GPU motoruyla dışa aktarılıyor:
-aynı 60 saniyelik parça 10 saniyede çıkıyor, FilmCraft yolunda 29 saniye sürüyor. Dosya boyutu ikisinde aynı.
-
-Sekmeler soğuk açılıyor: ilk açılışta kuruluyor, çıkınca bellekten siliniyor. Süren bir iş varsa (indirme,
-tarama, kaydedilmemiş ses düzenlemesi) iş bitene kadar duruyor. Ekran yakalama küçük bir arka plan
-programı: boşta 12,5 MB bellek kullanıyor.
-
-</details>
+listed in [ATTRIBUTION.md](ATTRIBUTION.md) and [THIRD-PARTY-RAVEN.md](THIRD-PARTY-RAVEN.md).

@@ -259,7 +259,7 @@ impl Kurulum {
             depo,
             font_yol: PathBuf::new(),
             font_ad: String::new(),
-            font: rozet::font_oku(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../varliklar/PaytoneOne.ttf").as_path()).or_else(|_| rozet::font_oku(Path::new("C:/Windows/Fonts/segoeuib.ttf")))?,
+            font: rozet::font_oku(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/fonts/PaytoneOne.ttf").as_path()).or_else(|_| rozet::font_oku(Path::new("C:/Windows/Fonts/segoeuib.ttf")))?,
             filigran: String::new(),
             alt_gecis: String::new(),
             son_kart: HashMap::new(),
@@ -281,8 +281,8 @@ impl Kurulum {
         }
         adaylar.push((self.senaryo_dizin.join("PaytoneOne.ttf"), "PaytoneOne.ttf".into()));
         adaylar.push((self.kok.join("RavenStudio/varliklar/PaytoneOne.ttf"), "PaytoneOne.ttf".into()));
-        adaylar.push((self.kok.join("varliklar/PaytoneOne.ttf"), "PaytoneOne.ttf".into()));
-        adaylar.push((Path::new(env!("CARGO_MANIFEST_DIR")).join("../../varliklar/PaytoneOne.ttf"), "PaytoneOne.ttf".into()));
+        adaylar.push((self.kok.join("assets/fonts/PaytoneOne.ttf"), "PaytoneOne.ttf".into()));
+        adaylar.push((Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/fonts/PaytoneOne.ttf"), "PaytoneOne.ttf".into()));
         for d in &self.kutuphane {
             adaylar.push((d.join("PaytoneOne.ttf"), "PaytoneOne.ttf".into()));
         }
@@ -2142,7 +2142,7 @@ mod test {
 
     #[test]
     fn rozet_olculeri_paytone_a_yakin() {
-        let yol = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../varliklar/PaytoneOne.ttf");
+        let yol = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/fonts/PaytoneOne.ttf");
         let font = rozet::font_oku(&yol).unwrap();
         let hedef = std::env::temp_dir().join(format!("raven_rozet_test_{}.png", std::process::id()));
         let [w, h] = rozet::etiket(&font, "90+1' LUKAKU", [255, 214, 0], [22, 36, 92], 52.0, &hedef).unwrap();

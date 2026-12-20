@@ -386,7 +386,7 @@ tests. They are the Raven project's own drawings/backgrounds, copied with the cr
 | `crates/raven-yardimci/tests/veri/kutuphane_adlar/z_pankart_kp3.jpg` | Raven project contributors | Original work: Raven repository test fixture | MIT OR Apache-2.0 |
 | `crates/raven-yardimci/tests/veri/kutuphane_adlar/z_parmak_kp.jpg` | Raven project contributors | Original work: Raven repository test fixture | MIT OR Apache-2.0 |
 | `crates/raven-yardimci/tests/veri/kutuphane_adlar/z_yayin_kp2.jpg` | Raven project contributors | Original work: Raven repository test fixture | MIT OR Apache-2.0 |
-| `varliklar/PaytoneOne.ttf` | Vernon Adams | Google Fonts (Paytone One) | OFL-1.1 |
+| `assets/fonts/PaytoneOne.ttf` | Vernon Adams | Google Fonts (Paytone One) | OFL-1.1 |
 | `assets/app-icon/raven.ico` | Raven contributors | Raven white eagle icon, the user's own artwork (same as Raven Video Editor); Windows .ico | MIT OR Apache-2.0 (`assets/app-icon/LICENSE.txt`) |
 
 | `assets/app-icon/raven.png` | Raven contributors | Raven white eagle icon, the user's own artwork (same as Raven Video Editor); 256 px PNG | MIT OR Apache-2.0 (`assets/app-icon/LICENSE.txt`) |
