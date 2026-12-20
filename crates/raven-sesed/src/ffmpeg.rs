@@ -1,5 +1,6 @@
 //! ffmpeg/ffprobe sarmalayıcısı: konsol penceresi açmadan çalıştırır, WAV yazar, atempo uygular.
 
+use raven_dil::{t, tf};
 use anyhow::{Context, Result, bail};
 use std::fs::File;
 use std::io::{BufWriter, Write};
@@ -26,7 +27,7 @@ pub fn calistir(program: &str, args: &[String]) -> Result<std::process::Output> 
     let cikti = komut(program)
         .args(args)
         .output()
-        .with_context(|| format!("{program} çalıştırılamadı; kurulu mu?"))?;
+        .with_context(|| tf!("{program} could not run; is it installed?", "{program} çalıştırılamadı; kurulu mu?"))?;
     if !cikti.status.success() {
         let hata = String::from_utf8_lossy(&cikti.stderr);
         let satir = hata.lines().rev().find(|s| !s.trim().is_empty()).unwrap_or("bilinmeyen hata");
@@ -54,7 +55,7 @@ pub fn ffprobe_json(yol: &Path) -> Result<serde_json::Value> {
         yol.to_string_lossy().into_owned(),
     ];
     let cikti = calistir("ffprobe", &args)?;
-    serde_json::from_slice(&cikti.stdout).context("ffprobe JSON okunamadı")
+    serde_json::from_slice(&cikti.stdout).context(t!("could not read ffprobe JSON", "ffprobe JSON okunamadı"))
 }
 
 /// Benzersiz geçici dosya yolu.
@@ -68,12 +69,12 @@ pub fn wav_yaz(yol: &Path, ornekler: &[f32], hiz: u32) -> Result<()> {
     let kare = (ornekler.len() / 2) as u32;
     let veri = kare * 4;
     if veri > u32::MAX - 36 {
-        bail!("WAV 4 GB sınırını aşıyor");
+        bail!(t!("WAV exceeds the 4 GB limit", "WAV 4 GB sınırını aşıyor"));
     }
     if let Some(d) = yol.parent().filter(|p| !p.as_os_str().is_empty()) {
-        std::fs::create_dir_all(d).with_context(|| format!("klasör açılamadı: {}", d.display()))?;
+        std::fs::create_dir_all(d).with_context(|| t!("could not open folder: {}", "klasör açılamadı: {}", d.display()))?;
     }
-    let dosya = File::create(yol).with_context(|| format!("WAV yazılamadı: {}", yol.display()))?;
+    let dosya = File::create(yol).with_context(|| t!("could not write WAV: {}", "WAV yazılamadı: {}", yol.display()))?;
     let mut w = BufWriter::new(dosya);
     let mut bas = |b: &[u8]| -> std::io::Result<()> { w.write_all(b) };
     bas(b"RIFF")?;
@@ -110,7 +111,7 @@ pub fn wav_yaz(yol: &Path, ornekler: &[f32], hiz: u32) -> Result<()> {
 /// `ornekler`i ffmpeg `atempo` süzgeciyle hızlandırır/yavaşlatır (perde korunur).
 pub fn atempo(ornekler: &[f32], oran: f32) -> Result<Vec<f32>> {
     if !(oran > 0.0) || !oran.is_finite() {
-        bail!("hız oranı sıfırdan büyük olmalı: {oran}");
+        bail!(tf!("speed ratio must be greater than zero: {oran}", "hız oranı sıfırdan büyük olmalı: {oran}"));
     }
     if (oran - 1.0).abs() < 1e-6 || ornekler.is_empty() {
         return Ok(ornekler.to_vec());
@@ -149,7 +150,7 @@ pub fn atempo(ornekler: &[f32], oran: f32) -> Result<Vec<f32>> {
     let ham = cikti.stdout;
     let ornek: Vec<f32> = ham.chunks_exact(4).map(|b| f32::from_le_bytes([b[0], b[1], b[2], b[3]])).collect();
     if ornek.is_empty() {
-        bail!("hız değiştirilemedi: ffmpeg ses döndürmedi");
+        bail!(t!("could not change speed: ffmpeg returned no audio", "hız değiştirilemedi: ffmpeg ses döndürmedi"));
     }
     Ok(ornek)
 }
@@ -180,7 +181,7 @@ pub fn suzgec(ornekler: &[f32], af: &str) -> Result<Vec<f32>> {
     let ham = cikti?.stdout;
     let ornek: Vec<f32> = ham.chunks_exact(4).map(|b| f32::from_le_bytes([b[0], b[1], b[2], b[3]])).collect();
     if ornek.is_empty() {
-        bail!("süzgeç uygulanamadı ({af}): ffmpeg ses döndürmedi");
+        bail!(tf!("could not apply filter ({af}): ffmpeg returned no audio", "süzgeç uygulanamadı ({af}): ffmpeg ses döndürmedi"));
     }
     Ok(ornek)
 }
@@ -205,7 +206,7 @@ pub fn coz_ffmpeg(yol: &Path) -> Result<Vec<f32>> {
     let cikti = ffmpeg(&args)?;
     let ornek: Vec<f32> = cikti.stdout.chunks_exact(4).map(|b| f32::from_le_bytes([b[0], b[1], b[2], b[3]])).collect();
     if ornek.is_empty() {
-        bail!("ses çözülemedi: {}", yol.display());
+        bail!(t!("could not decode audio: {}", "ses çözülemedi: {}", yol.display()));
     }
     Ok(ornek)
 }

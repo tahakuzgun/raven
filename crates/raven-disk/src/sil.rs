@@ -1,6 +1,7 @@
 //! Silme her zaman Geri Dönüşüm Kutusu'na (`trash` crate) yapılır; burada kalıcı silme yok.
 //! Önce plan çıkarılır (kaç dosya, toplam boyut, liste), uygulama ayrı çağrılır.
 
+use raven_dil::tf;
 use crate::tarama::boyut_topla;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -66,7 +67,7 @@ fn hata_yazi(e: trash::Error) -> String {
     let s = e.to_string();
     let kucuk = s.to_lowercase();
     if kucuk.contains("0x80070020") || kucuk.contains("0x80270028") || kucuk.contains("sharing violation") || kucuk.contains("in use") || kucuk.contains("kullanımda") {
-        format!("dosya kullanımda: {s}")
+        tf!("file in use: {s}", "dosya kullanımda: {s}")
     } else {
         s
     }
@@ -82,7 +83,7 @@ pub fn uygula_plan(plan: &SilmePlani) -> SilmeSonucu {
             let oku = match fs::read_dir(&k.yol) {
                 Ok(r) => r,
                 Err(e) => {
-                    sonuc.hatalar.push((k.yol.clone(), format!("klasör okunamadı: {e}")));
+                    sonuc.hatalar.push((k.yol.clone(), tf!("could not read folder: {e}", "klasör okunamadı: {e}")));
                     continue;
                 }
             };

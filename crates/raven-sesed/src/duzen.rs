@@ -1,6 +1,7 @@
 //! Yıkıcı olmayan düzenleme belgesi: kaynak dosyaya dokunulmaz, değişiklikler bellek tamponunda
 //! tutulur, her düzenlemeden önce anlık görüntü alınır (geri al / yinele).
 
+use raven_dil::{t, tf};
 use crate::lufs::{self, NormalizeBilgi};
 use anyhow::{Result, bail};
 use std::collections::VecDeque;
@@ -21,10 +22,10 @@ pub enum Egri {
 impl Egri {
     pub fn ad(self) -> &'static str {
         match self {
-            Egri::Lineer => "Lineer",
-            Egri::Ustel => "Üstel",
-            Egri::Logaritmik => "Logaritmik",
-            Egri::SEgri => "S-eğri",
+            Egri::Lineer => t!("Linear", "Lineer"),
+            Egri::Ustel => t!("Exponential", "Üstel"),
+            Egri::Logaritmik => t!("Logarithmic", "Logaritmik"),
+            Egri::SEgri => t!("S-curve", "S-eğri"),
         }
     }
     pub fn hepsi() -> [Egri; 4] {
@@ -54,8 +55,8 @@ pub enum FadeTuru {
 impl FadeTuru {
     pub fn ad(self) -> &'static str {
         match self {
-            FadeTuru::Giris => "Fade in",
-            FadeTuru::Cikis => "Fade out",
+            FadeTuru::Giris => t!("Fade in", "Fade in"),
+            FadeTuru::Cikis => t!("Fade out", "Fade out"),
         }
     }
 }
@@ -270,13 +271,13 @@ impl Belge {
 
     /// Seçimi panoya kopyalar (geçmişi değiştirmez).
     pub fn kopyala(&mut self) -> Result<()> {
-        let (a, b) = self.secim_aralik().ok_or_else(|| anyhow::anyhow!("seçim yok"))?;
+        let (a, b) = self.secim_aralik().ok_or_else(|| anyhow::anyhow!(t!("no selection", "seçim yok")))?;
         self.pano = self.ornekler[a * 2..b * 2].to_vec();
         Ok(())
     }
 
     pub fn kes(&mut self) -> Result<()> {
-        let (a, b) = self.secim_aralik().ok_or_else(|| anyhow::anyhow!("seçim yok"))?;
+        let (a, b) = self.secim_aralik().ok_or_else(|| anyhow::anyhow!(t!("no selection", "seçim yok")))?;
         self.kaydet("kes");
         self.pano = self.ornekler[a * 2..b * 2].to_vec();
         self.kes_aralik(a, b);
@@ -285,7 +286,7 @@ impl Belge {
     }
 
     pub fn sil(&mut self) -> Result<()> {
-        let (a, b) = self.secim_aralik().ok_or_else(|| anyhow::anyhow!("seçim yok"))?;
+        let (a, b) = self.secim_aralik().ok_or_else(|| anyhow::anyhow!(t!("no selection", "seçim yok")))?;
         self.kaydet("sil");
         self.kes_aralik(a, b);
         self.secim = None;
@@ -295,9 +296,9 @@ impl Belge {
     /// Panoyu `poz_kare` konumuna yapıştırır, yapıştırılanı seçer.
     pub fn yapistir(&mut self, poz_kare: usize) -> Result<()> {
         if self.pano.is_empty() {
-            bail!("pano boş");
+            bail!(t!("clipboard is empty", "pano boş"));
         }
-        self.kaydet("yapıştır");
+        self.kaydet(t!("paste", "yapıştır"));
         let kare = self.pano.len() / 2;
         let poz = poz_kare.min(self.kare_sayisi());
         let parca = self.pano.clone();
@@ -310,7 +311,7 @@ impl Belge {
     pub fn sessizlik_ekle(&mut self, poz_kare: usize, sure_sn: f64) -> Result<()> {
         let kare = Self::sn_den_kare(sure_sn);
         if kare == 0 {
-            bail!("sessizlik süresi sıfırdan büyük olmalı");
+            bail!(t!("silence duration must be greater than zero", "sessizlik süresi sıfırdan büyük olmalı"));
         }
         self.kaydet("sessizlik ekle");
         let poz = poz_kare.min(self.kare_sayisi());
@@ -323,7 +324,7 @@ impl Belge {
     pub fn fade_kare(&mut self, bas: usize, son: usize, tur: FadeTuru, egri: Egri) -> Result<()> {
         let son = son.min(self.kare_sayisi());
         if son <= bas {
-            bail!("fade için boş aralık");
+            bail!(t!("empty range for fade", "fade için boş aralık"));
         }
         self.kaydet("fade");
         fade_uygula(&mut self.ornekler[bas * 2..son * 2], tur, egri);
@@ -332,19 +333,19 @@ impl Belge {
 
     /// Seçime fade uygular.
     pub fn fade_secim(&mut self, tur: FadeTuru, egri: Egri) -> Result<()> {
-        let (a, b) = self.secim_aralik().ok_or_else(|| anyhow::anyhow!("fade için seçim yap"))?;
+        let (a, b) = self.secim_aralik().ok_or_else(|| anyhow::anyhow!(t!("make a selection for fade", "fade için seçim yap")))?;
         self.fade_kare(a, b, tur, egri)
     }
 
     pub fn kazanc_kare(&mut self, bas: usize, son: usize, db: f32) -> Result<()> {
         let son = son.min(self.kare_sayisi());
         if son <= bas {
-            bail!("kazanç için boş aralık");
+            bail!(t!("empty range for gain", "kazanç için boş aralık"));
         }
         if !db.is_finite() {
-            bail!("kazanç geçersiz: {db}");
+            bail!(tf!("invalid gain: {db}", "kazanç geçersiz: {db}"));
         }
-        self.kaydet("kazanç");
+        self.kaydet(t!("gain", "kazanç"));
         let k = 10f32.powf(db / 20.0);
         for x in &mut self.ornekler[bas * 2..son * 2] {
             *x *= k;
@@ -353,7 +354,7 @@ impl Belge {
     }
 
     pub fn kazanc_secim(&mut self, db: f32) -> Result<()> {
-        let (a, b) = self.secim_aralik().ok_or_else(|| anyhow::anyhow!("kazanç için seçim yap"))?;
+        let (a, b) = self.secim_aralik().ok_or_else(|| anyhow::anyhow!(t!("make a selection for gain", "kazanç için seçim yap")))?;
         self.kazanc_kare(a, b, db)
     }
 
@@ -361,14 +362,14 @@ impl Belge {
     pub fn normallestir(&mut self, hedef_lufs: f64) -> Result<NormalizeBilgi> {
         let (a, b) = self.secim_aralik().unwrap_or((0, self.kare_sayisi()));
         if b <= a {
-            bail!("belge boş");
+            bail!(t!("document is empty", "belge boş"));
         }
         // Önce ölçüm ve hedef denetimi: hata olursa geçmiş kirletilmesin.
         if !hedef_lufs.is_finite() || !(-70.0..=0.0).contains(&hedef_lufs) {
-            bail!("LUFS hedefi -70..0 arasında olmalı: {hedef_lufs}");
+            bail!(tf!("LUFS target must be between -70 and 0: {hedef_lufs}", "LUFS hedefi -70..0 arasında olmalı: {hedef_lufs}"));
         }
         let _ = lufs::entegre_lufs(&self.ornekler[a * 2..b * 2])?;
-        self.kaydet("normalleştir");
+        self.kaydet(t!("normalize", "normalleştir"));
         lufs::normalize_et(&mut self.ornekler[a * 2..b * 2], hedef_lufs)
     }
 
@@ -376,27 +377,27 @@ impl Belge {
     pub fn tepe_sinirla(&mut self, esik_db: f32) -> Result<LimiterBilgi> {
         let (a, b) = self.secim_aralik().unwrap_or((0, self.kare_sayisi()));
         if b <= a {
-            bail!("belge boş");
+            bail!(t!("document is empty", "belge boş"));
         }
-        self.kaydet("tepe sınırla");
+        self.kaydet(t!("limit peaks", "tepe sınırla"));
         Ok(sinirla_ornekler(&mut self.ornekler[a * 2..b * 2], esik_db))
     }
 
     /// Hızı perdeyi koruyarak değiştirir (ffmpeg atempo). Seçim varsa yalnız seçim.
     pub fn hiz_degistir(&mut self, oran: f32) -> Result<()> {
         if !(oran > 0.0) || !oran.is_finite() {
-            bail!("hız oranı sıfırdan büyük olmalı: {oran}");
+            bail!(tf!("speed ratio must be greater than zero: {oran}", "hız oranı sıfırdan büyük olmalı: {oran}"));
         }
         if (oran - 1.0).abs() < 1e-6 {
             return Ok(());
         }
         let (a, b) = self.secim_aralik().unwrap_or((0, self.kare_sayisi()));
         if b <= a {
-            bail!("belge boş");
+            bail!(t!("document is empty", "belge boş"));
         }
         let parca = ffmpeg_ile_hizla(&self.ornekler[a * 2..b * 2], oran)?;
         let yeni_kare = parca.len() / 2;
-        self.kaydet("hız");
+        self.kaydet(t!("speed", "hız"));
         self.ornekler.splice(a * 2..b * 2, parca);
         if self.secim_aralik().is_some() {
             self.secim = Some((a, a + yeni_kare));
@@ -408,7 +409,7 @@ impl Belge {
     pub fn suzgec_uygula(&mut self, af: &str, etiket: &str) -> Result<()> {
         let (a, b) = self.secim_aralik().unwrap_or((0, self.kare_sayisi()));
         if b <= a {
-            bail!("belge boş");
+            bail!(t!("document is empty", "belge boş"));
         }
         let parca = crate::ffmpeg::suzgec(&self.ornekler[a * 2..b * 2], af)?;
         let yeni_kare = parca.len() / 2;

@@ -1,6 +1,7 @@
 //! Panelin dalga biçimi görüntüsünün aynı hesap ve renklerle PNG çıktısı (Opus bakacak).
 //! Egui paneli de bu önbellekten ve aynı renklerden çizer; burada pencere olmadan resim üretilir.
 
+use raven_dil::tf;
 use crate::dalga::TepeOnbellek;
 use crate::tema;
 use anyhow::Result;
@@ -157,7 +158,7 @@ pub fn png_yaz(onb: &TepeOnbellek, gorunum: &Gorunum, genislik: u32, yukseklik: 
         std::fs::create_dir_all(d)?;
     }
     let img = dalga_png(onb, gorunum, genislik, yukseklik);
-    img.save(yol).map_err(|e| anyhow::anyhow!("PNG yazılamadı: {e}"))?;
+    img.save(yol).map_err(|e| anyhow::anyhow!(tf!("could not write PNG: {e}", "PNG yazılamadı: {e}")))?;
     Ok(())
 }
 

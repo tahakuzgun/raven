@@ -1,5 +1,6 @@
 //! Windows sürücüleri: harf, ad, toplam ve boş alan. Doğrudan kernel32 çağrılır, ek paket yok.
 
+use raven_dil::t;
 use std::path::PathBuf;
 
 #[derive(Clone, Debug, PartialEq)]
@@ -62,9 +63,9 @@ pub fn listele() -> Vec<Surucu> {
         };
         if ad.trim().is_empty() {
             ad = match tur {
-                2 => "Çıkarılabilir disk".into(),
-                4 => "Ağ sürücüsü".into(),
-                _ => "Yerel disk".into(),
+                2 => t!("Removable disk", "Çıkarılabilir disk").into(),
+                4 => t!("Network drive", "Ağ sürücüsü").into(),
+                _ => t!("Local disk", "Yerel disk").into(),
             };
         }
         v.push(Surucu { kok: PathBuf::from(kok), harf, ad, toplam, bos: toplam_bos, cikarilabilir: tur == 2, ag: tur == 4 });

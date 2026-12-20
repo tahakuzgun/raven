@@ -1,5 +1,6 @@
 //! Biçim dönüştürme (png/jpg/webp), kalite ve Lanczos ile yeniden boyutlandırma.
 
+use raven_dil::t;
 use crate::resim::{self, Bicim};
 use anyhow::{Context, Result};
 use rayon::prelude::*;
@@ -53,7 +54,7 @@ pub fn donustur_dosya(kaynak: &Path, hedef: &Path, ayar: &DonusturAyar) -> Resul
     let (nw, nh) = ayar.hedef_boyut(img.width(), img.height());
     let yeni = resim::boyutlandir(&img, nw, nh);
     resim::kaydet(&yeni, hedef, ayar.bicim, ayar.kalite)?;
-    let bayt = std::fs::metadata(hedef).with_context(|| format!("{} okunamadı", hedef.display()))?.len();
+    let bayt = std::fs::metadata(hedef).with_context(|| t!("{} could not be read", "{} okunamadı", hedef.display()))?.len();
     Ok(DonusturSonuc {
         kaynak: kaynak.to_path_buf(),
         cikti: hedef.to_path_buf(),

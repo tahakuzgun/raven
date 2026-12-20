@@ -1,5 +1,6 @@
 //! Denetim panosu: seçilen resimleri gri-yeşil zeminli tek resimde ızgaraya dizer.
 
+use raven_dil::t;
 use crate::resim;
 use anyhow::{Result, bail};
 use image::Rgba;
@@ -8,7 +9,7 @@ use image::Rgba;
 /// Dönüş: pano boyutu [en, boy].
 pub fn pano_yap(parcalar: &[std::path::PathBuf], cikti: &std::path::Path, sut: usize, hucre: u32, zemin: [u8; 3]) -> Result<[u32; 2]> {
     if parcalar.is_empty() {
-        bail!("pano için resim ver");
+        bail!(t!("give an image for the clipboard", "pano için resim ver"));
     }
     let sut = sut.max(1) as u32;
     let hucre = hucre.max(32);

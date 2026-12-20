@@ -4739,6 +4739,7 @@ dependencies = [
  "pollster 1.0.1",
  "raven-altyazi",
  "raven-calisma",
+ "raven-dil",
  "raven-disk",
  "raven-gorsel",
  "raven-gpu",
@@ -8488,6 +8489,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "raven-dil"
+version = "0.21.1"
+
+[[package]]
 name = "raven-disk"
 version = "0.21.1"
 dependencies = [
@@ -8498,6 +8503,7 @@ dependencies = [
  "egui",
  "egui_kittest",
  "image",
+ "raven-dil",
  "rayon",
  "rfd",
  "serde",
@@ -8517,6 +8523,7 @@ dependencies = [
  "image",
  "image-webp",
  "oxipng",
+ "raven-dil",
  "raven-yardimci",
  "rayon",
  "rfd",
@@ -8550,6 +8557,7 @@ dependencies = [
  "egui",
  "egui_kittest",
  "image",
+ "raven-dil",
  "rfd",
  "serde_json",
 ]
@@ -8593,6 +8601,7 @@ dependencies = [
  "egui",
  "egui_kittest",
  "image",
+ "raven-dil",
  "raven-model",
  "raven-ses",
  "rfd",
@@ -8620,6 +8629,7 @@ version = "0.21.1"
 dependencies = [
  "anyhow",
  "chrono",
+ "image",
  "raven-yakala",
  "serde_json",
  "windows",
@@ -8651,6 +8661,7 @@ dependencies = [
  "egui",
  "egui_kittest",
  "image",
+ "raven-dil",
  "serde",
  "serde_json",
 ]

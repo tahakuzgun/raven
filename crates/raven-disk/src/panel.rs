@@ -6,6 +6,7 @@
 //! Ağır işler (tarama, önbellek arama, kopya bulma, taşıma) arka plan iş parçacıklarında çalışır. Panel
 //! görünmezken hemen döner; iş ya da animasyon yokken yeniden çizim istemez.
 
+use raven_dil::{t, tf};
 use crate::kopya::{self, KopyaGrubu, KopyaSayac};
 use crate::onbellek::{self, Onbellek};
 use crate::sil::{self, SilmeKalemi, SilmePlani, SilmeSonucu};
@@ -29,9 +30,9 @@ pub enum Sekme {
 impl Sekme {
     fn ad(self) -> &'static str {
         match self {
-            Sekme::Tarama => "Boyut haritası",
-            Sekme::Onbellek => "Temizlenebilir",
-            Sekme::Kopya => "Kopyalar",
+            Sekme::Tarama => t!("Size map", "Boyut haritası"),
+            Sekme::Onbellek => t!("Cleanable", "Temizlenebilir"),
+            Sekme::Kopya => t!("Duplicates", "Kopyalar"),
         }
     }
 }
@@ -160,7 +161,7 @@ impl DiskDurumu {
     fn hedef_yol(&mut self) -> Option<PathBuf> {
         let s = self.hedef.trim();
         if s.is_empty() {
-            self.mesaj = Some("önce bir klasör seç".into());
+            self.mesaj = Some(t!("Choose a folder first", "önce bir klasör seç").into());
             return None;
         }
         Some(PathBuf::from(s))
@@ -276,9 +277,9 @@ fn anahtar(p: &Path) -> String {
 }
 
 fn silme_yazi(s: &SilmeSonucu) -> String {
-    let mut m = format!("{} Geri Dönüşüm Kutusu'na taşındı ({} dosya).", tarama::boyut_yazi(s.tasinan_boyut), s.tasinan_dosya);
+    let mut m = t!("{} moved to the Recycle Bin ({} files).", "{} Geri Dönüşüm Kutusu'na taşındı ({} dosya).", tarama::boyut_yazi(s.tasinan_boyut), s.tasinan_dosya);
     if !s.hatalar.is_empty() {
-        m.push_str(&format!(" {} kalem taşınamadı (kullanımda olabilir).", s.hatalar.len()));
+        m.push_str(&t!(" {} items could not be moved (may be in use).", " {} kalem taşınamadı (kullanımda olabilir).", s.hatalar.len()));
     }
     m
 }
@@ -337,7 +338,7 @@ fn poll(d: &mut DiskDurumu) {
                 d.agac_indeksi.clear();
                 d.gecis = Some(Gecis { kaynak: None, bas: 0.0 });
             }
-            Err(e) => d.mesaj = Some(format!("tarama hatası: {e}")),
+            Err(e) => d.mesaj = Some(tf!("scan error: {e}", "tarama hatası: {e}")),
         }
     }
     let yenilenen = d.yenile_isi.as_ref().and_then(|(_, s)| s.lock().ok().and_then(|mut g| g.take()));
@@ -349,9 +350,9 @@ fn poll(d: &mut DiskDurumu) {
         let fark = yeni.boyut as i128 - eski as i128;
         t.dugum_degistir(&yol, yeni);
         d.mesaj = Some(match fark {
-            0 => "Klasör yeniden tarandı: değişiklik yok.".into(),
-            f if f < 0 => format!("Klasör yeniden tarandı: {} azaldı.", tarama::boyut_yazi((-f) as u64)),
-            f => format!("Klasör yeniden tarandı: {} arttı.", tarama::boyut_yazi(f as u64)),
+            0 => t!("Folder rescanned: no changes.", "Klasör yeniden tarandı: değişiklik yok.").into(),
+            f if f < 0 => t!("Folder rescanned: {} smaller.", "Klasör yeniden tarandı: {} azaldı.", tarama::boyut_yazi((-f) as u64)),
+            f => t!("Folder rescanned: {} larger.", "Klasör yeniden tarandı: {} arttı.", tarama::boyut_yazi(f as u64)),
         });
     }
     let biten = d.onbellek_isi.as_ref().and_then(|is| is.sonuc.lock().ok().and_then(|mut g| g.take()));
@@ -362,10 +363,10 @@ fn poll(d: &mut DiskDurumu) {
                 d.onbellek_secili = v.iter().map(onerilen).collect();
                 d.onbellekler = v;
                 if d.onbellekler.is_empty() {
-                    d.mesaj = Some("Temizlenecek önbellek bulunamadı.".into());
+                    d.mesaj = Some(t!("No cache to clean was found.", "Temizlenecek önbellek bulunamadı.").into());
                 }
             }
-            Err(e) => d.mesaj = Some(format!("önbellek arama hatası: {e}")),
+            Err(e) => d.mesaj = Some(tf!("cache search error: {e}", "önbellek arama hatası: {e}")),
         }
     }
     let biten = d.kopya_isi.as_ref().and_then(|is| is.sonuc.lock().ok().and_then(|mut g| g.take()));
@@ -376,10 +377,10 @@ fn poll(d: &mut DiskDurumu) {
                 d.kopya_secili = v.iter().map(|g| vec![false; g.dosyalar.len()]).collect();
                 d.kopyalar = v;
                 if d.kopyalar.is_empty() {
-                    d.mesaj = Some("Bu klasörde kopya dosya bulunamadı.".into());
+                    d.mesaj = Some(t!("No duplicate files found in this folder.", "Bu klasörde kopya dosya bulunamadı.").into());
                 }
             }
-            Err(e) => d.mesaj = Some(format!("kopya arama hatası: {e}")),
+            Err(e) => d.mesaj = Some(tf!("duplicate search error: {e}", "kopya arama hatası: {e}")),
         }
     }
     let biten = d.silme_isi.as_ref().and_then(|is| is.sonuc.lock().ok().and_then(|mut g| g.take()));
@@ -505,14 +506,14 @@ fn surucu_seridi(ui: &mut Ui, d: &mut DiskDurumu, simdi: f64) {
         p.circle_filled(daire, 17.0, if secili { tema::karis(KART2, MOR, 0.7) } else { KART2 });
         p.text(daire, Align2::CENTER_CENTER, simge, tema::simge_font(15.0), if secili { Color32::WHITE } else { SONUK });
         p.text(pos2(r.left() + 56.0, r.top() + 22.0), Align2::LEFT_CENTER, format!("{} ({}:)", s.ad, s.harf), tema::kalin(13.5), YAZI);
-        p.text(pos2(r.left() + 56.0, r.top() + 42.0), Align2::LEFT_CENTER, format!("{} boş, toplam {}", tarama::boyut_yazi(s.bos), tarama::boyut_yazi(s.toplam)), tema::font(11.5), SONUK);
+        p.text(pos2(r.left() + 56.0, r.top() + 42.0), Align2::LEFT_CENTER, t!("{} free, {} total", "{} boş, toplam {}", tarama::boyut_yazi(s.bos), tarama::boyut_yazi(s.toplam)), tema::font(11.5), SONUK);
         let cubuk = Rect::from_min_size(pos2(r.left() + 16.0, r.bottom() - 26.0), vec2(r.width() - 32.0, 8.0));
         p.rect_filled(cubuk, CornerRadius::same(4), KART2);
         let oran = s.oran() * t;
         let renk = if s.oran() > 0.9 { HATA } else if s.oran() > 0.75 { UYARI } else { MOR };
         p.rect_filled(Rect::from_min_size(cubuk.min, vec2(cubuk.width() * oran, cubuk.height())), CornerRadius::same(4), renk);
         p.text(pos2(cubuk.right(), cubuk.top() - 8.0), Align2::RIGHT_CENTER, format!("%{:.0}", s.oran() * 100.0 * t), tema::kalin(11.0), if s.oran() > 0.9 { HATA } else { SONUK });
-        if y.on_hover_text("Bu sürücüyü seç").on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
+        if y.on_hover_text(t!("Select this drive", "Bu sürücüyü seç")).on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
             tik = Some(s.kok.display().to_string());
         }
     }
@@ -552,7 +553,7 @@ fn ust_cubuk(ui: &mut Ui, d: &mut DiskDurumu) {
             egui::TextEdit::singleline(&mut d.hedef).frame(egui::Frame::NONE).font(tema::font(13.0)).vertical_align(egui::Align::Center),
         );
         let deg = Rect::from_min_max(pos2(kr.right() - 84.0, kr.top() + 5.0), pos2(kr.right() - 5.0, kr.bottom() - 5.0));
-        if ui.put(deg, egui::Button::new(RichText::new("Değiştir").font(tema::font(12.0))).corner_radius(7)).clicked()
+        if ui.put(deg, egui::Button::new(RichText::new(t!("Change", "Değiştir")).font(tema::font(12.0))).corner_radius(7)).clicked()
             && let Some(k) = rfd::FileDialog::new().set_directory(d.hedef.trim()).pick_folder()
         {
             d.hedef = k.display().to_string();
@@ -560,15 +561,15 @@ fn ust_cubuk(ui: &mut Ui, d: &mut DiskDurumu) {
         ui.add_space(8.0);
         // Ana eylem.
         let (ad, calisiyor) = match d.sekme {
-            Sekme::Tarama => ("Tara", d.tarama_isi.is_some()),
-            Sekme::Onbellek => ("Bul", d.onbellek_isi.is_some()),
-            Sekme::Kopya => ("Kopyaları bul", d.kopya_isi.is_some()),
+            Sekme::Tarama => (t!("Scan", "Tara"), d.tarama_isi.is_some()),
+            Sekme::Onbellek => (t!("Find", "Bul"), d.onbellek_isi.is_some()),
+            Sekme::Kopya => (t!("Find duplicates", "Kopyaları bul"), d.kopya_isi.is_some()),
         };
         let (br, y) = ui.allocate_exact_size(vec2(ui.available_width(), 38.0), Sense::click());
         let h = ui.ctx().animate_bool_with_time(y.id, y.hovered(), 0.08);
         ui.painter().rect_filled(br, CornerRadius::same(10), if calisiyor { KART2 } else { tema::karis(MOR, Color32::from_rgb(166, 148, 255), h) });
         if calisiyor {
-            ui.painter().text(br.center(), Align2::CENTER_CENTER, "Durdur", tema::kalin(13.0), YAZI);
+            ui.painter().text(br.center(), Align2::CENTER_CENTER, t!("Stop", "Durdur"), tema::kalin(13.0), YAZI);
         } else {
             ui.painter().text(pos2(br.center().x - 4.0, br.center().y), Align2::RIGHT_CENTER, s::ARA, tema::simge_font(12.0), Color32::WHITE);
             ui.painter().text(pos2(br.center().x + 2.0, br.center().y), Align2::LEFT_CENTER, ad, tema::kalin(13.0), Color32::WHITE);
@@ -598,7 +599,7 @@ fn ust_cubuk(ui: &mut Ui, d: &mut DiskDurumu) {
     });
     if let Some(m) = &d.mesaj {
         ui.add_space(8.0);
-        let hata = m.contains("hata") || m.contains("taşınamadı");
+        let hata = m.contains("hata") || m.contains("taşınamadı") || m.contains("error") || m.contains("could not");
         ui.label(RichText::new(m).font(tema::font(12.5)).color(if hata { UYARI } else { CAM }));
     }
 }
@@ -688,28 +689,28 @@ fn yol_indeksi(t: &Tarama, hedef: &Path) -> Option<Vec<usize>> {
 fn oge_menusu(ui: &mut Ui, yol: &Path, klasor: bool, git: &mut Option<bool>, sil: &mut bool, yenile: &mut bool) {
     ui.set_min_width(210.0);
     if klasor {
-        if ui.button("İçine gir").clicked() {
+        if ui.button(t!("Enter folder", "İçine gir")).clicked() {
             *git = Some(true);
             ui.close();
         }
-    } else if ui.button("Aç").clicked() {
+    } else if ui.button(t!("Open", "Aç")).clicked() {
         dosya_ac(yol);
         ui.close();
     }
-    if ui.button("Klasörde göster").clicked() {
+    if ui.button(t!("Show in folder", "Klasörde göster")).clicked() {
         klasorde_goster(yol);
         ui.close();
     }
-    if ui.button("Yolu kopyala").clicked() {
+    if ui.button(t!("Copy path", "Yolu kopyala")).clicked() {
         ui.ctx().copy_text(yol.display().to_string());
         ui.close();
     }
-    if klasor && ui.button("Bu klasörü yeniden tara").clicked() {
+    if klasor && ui.button(t!("Rescan this folder", "Bu klasörü yeniden tara")).clicked() {
         *yenile = true;
         ui.close();
     }
     ui.separator();
-    if ui.button(RichText::new("Geri Dönüşüm'e taşı…").color(HATA)).clicked() {
+    if ui.button(RichText::new(t!("Move to Recycle Bin…", "Geri Dönüşüm'e taşı…")).color(HATA)).clicked() {
         *sil = true;
         ui.close();
     }
@@ -718,11 +719,11 @@ fn oge_menusu(ui: &mut Ui, yol: &Path, klasor: bool, git: &mut Option<bool>, sil
 fn harita_bolumu(ui: &mut Ui, d: &mut DiskDurumu, simdi: f64) {
     if let Some(is) = &d.tarama_isi {
         let a = is.sayac.anlik();
-        calisiyor_ekrani(ui, "Taranıyor…", format!("{} dosya  ·  {} klasör  ·  {}", a.dosya, a.klasor, tarama::boyut_yazi(a.boyut)), simdi - d.is_bas);
+        calisiyor_ekrani(ui, t!("Scanning…", "Taranıyor…"), t!("{} files  ·  {} folders  ·  {}", "{} dosya  ·  {} klasör  ·  {}", a.dosya, a.klasor, tarama::boyut_yazi(a.boyut)), simdi - d.is_bas);
         return;
     }
     if d.tarama.is_none() {
-        bos_ekran(ui, s::SURUCU, "Yer kaplayanları bul", "Bir sürücü ya da klasör seç, Tara'ya bas. Kullanıcı klasörü birkaç saniye sürer.");
+        bos_ekran(ui, s::SURUCU, t!("Find what takes up space", "Yer kaplayanları bul"), t!("Pick a drive or folder, then press Scan. The user folder takes a few seconds.", "Bir sürücü ya da klasör seç, Tara'ya bas. Kullanıcı klasörü birkaç saniye sürer."));
         return;
     }
     let mut git: Option<(usize, Rect)> = None;
@@ -735,7 +736,7 @@ fn harita_bolumu(ui: &mut Ui, d: &mut DiskDurumu, simdi: f64) {
 
     // Yol kırıntısı, yenile ve arama.
     ui.horizontal(|ui| {
-        if derinlik > 0 && ui.add_sized(vec2(30.0, 28.0), egui::Button::new(RichText::new(s::YUKARI).font(tema::simge_font(12.0))).corner_radius(7)).on_hover_text("Bir üst klasör (Geri)").clicked() {
+        if derinlik > 0 && ui.add_sized(vec2(30.0, 28.0), egui::Button::new(RichText::new(s::YUKARI).font(tema::simge_font(12.0))).corner_radius(7)).on_hover_text(t!("Up one folder (Back)", "Bir üst klasör (Geri)")).clicked() {
             yukari = Some(derinlik - 1);
         }
         let mut d_ = &t.agac;
@@ -757,12 +758,12 @@ fn harita_bolumu(ui: &mut Ui, d: &mut DiskDurumu, simdi: f64) {
             }
         }
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-            let yazi = if yenileniyor { "Taranıyor…" } else { "Bu klasörü yenile" };
-            if ui.add_enabled(!yenileniyor, egui::Button::new(RichText::new(yazi).font(tema::font(12.0))).corner_radius(7).min_size(vec2(130.0, 28.0))).on_hover_text("Yalnız bu klasörü yeniden tarar; silip eklediklerin hemen görünür.").clicked() {
+            let yazi = if yenileniyor { t!("Scanning…", "Taranıyor…") } else { t!("Refresh this folder", "Bu klasörü yenile") };
+            if ui.add_enabled(!yenileniyor, egui::Button::new(RichText::new(yazi).font(tema::font(12.0))).corner_radius(7).min_size(vec2(130.0, 28.0))).on_hover_text(t!("Rescans only this folder. Deleted and added items show up right away.", "Yalnız bu klasörü yeniden tarar; silip eklediklerin hemen görünür.")).clicked() {
                 yenile_iste = Some(d.agac_indeksi.clone());
             }
             ui.add_space(6.0);
-            ui.add_sized(vec2(200.0, 28.0), egui::TextEdit::singleline(&mut d.filtre).hint_text("Bu klasörde ara…").font(tema::font(12.5)));
+            ui.add_sized(vec2(200.0, 28.0), egui::TextEdit::singleline(&mut d.filtre).hint_text(t!("Search in this folder…", "Bu klasörde ara…")).font(tema::font(12.5)));
             ui.add_space(10.0);
             ui.label(RichText::new(format!("{}  ·  {} dosya  ·  {:.1} sn", tarama::boyut_yazi(d_.boyut), d_.dosya, t.sure.as_secs_f64())).font(tema::font(12.0)).color(SONUK));
         });
@@ -786,7 +787,7 @@ fn harita_bolumu(ui: &mut Ui, d: &mut DiskDurumu, simdi: f64) {
     let mut ogeler: Vec<(u64, Oge, String)> = hepsi.iter().take(200).cloned().collect();
     if hepsi.len() > 200 {
         let kalan: u64 = hepsi[200..].iter().map(|o| o.0).sum();
-        ogeler.push((kalan, Oge::Kalan(hepsi.len() - 200), format!("+{} küçük öğe", hepsi.len() - 200)));
+        ogeler.push((kalan, Oge::Kalan(hepsi.len() - 200), t!("+{} small items", "+{} küçük öğe", hepsi.len() - 200)));
     }
     let yol_of = |o: Oge| -> Option<PathBuf> {
         match o {
@@ -808,7 +809,7 @@ fn harita_bolumu(ui: &mut Ui, d: &mut DiskDurumu, simdi: f64) {
     ui.painter().rect_filled(liste_r, CornerRadius::same(14), PANEL);
     let mut lui = ui.new_child(egui::UiBuilder::new().max_rect(liste_r.shrink(10.0)));
     lui.horizontal(|ui| {
-        for (dosya, ad) in [(false, format!("Bu klasör  {}", hepsi.len())), (true, "Taramadaki en büyük dosyalar".to_string())] {
+        for (dosya, ad) in [(false, t!("This folder  {}", "Bu klasör  {}", hepsi.len())), (true, t!("Largest files in the scan", "Taramadaki en büyük dosyalar").to_string())] {
             let secili = d.liste_dosyalar == dosya;
             let y = ui.add(egui::Button::new(RichText::new(ad).font(tema::kalin(12.5)).color(if secili { YAZI } else { SONUK })).frame(false));
             if secili {
@@ -954,7 +955,7 @@ fn harita_bolumu(ui: &mut Ui, d: &mut DiskDurumu, simdi: f64) {
         }
     }
     if ogeler.is_empty() {
-        p.text(harita_r.center(), Align2::CENTER_CENTER, if filtre.is_empty() { "Boş klasör" } else { "Aramaya uyan yok" }, tema::font(13.5), SONUK);
+        p.text(harita_r.center(), Align2::CENTER_CENTER, if filtre.is_empty() { t!("Empty folder", "Boş klasör") } else { "Aramaya uyan yok" }, tema::font(13.5), SONUK);
     }
     if let Some(i) = uzerinde {
         yeni_vurgu = Some(i);
@@ -963,9 +964,9 @@ fn harita_bolumu(ui: &mut Ui, d: &mut DiskDurumu, simdi: f64) {
             ui.label(RichText::new(ad).font(tema::kalin(13.0)).color(YAZI));
             ui.label(RichText::new(format!("{}  ·  %{:.1}", tarama::boyut_yazi(*b), *b as f64 / toplam as f64 * 100.0)).color(SONUK));
             let ipucu = match oge {
-                Oge::Klasor(_) => "Tık: içine gir. Sağ tık: seçenekler",
-                Oge::Dosya(_) => "Çift tık: aç. Sağ tık: seçenekler",
-                Oge::Kalan(_) => "Listeden aşağı kaydırarak hepsini görebilirsin",
+                Oge::Klasor(_) => t!("Click: enter. Right-click: options", "Tık: içine gir. Sağ tık: seçenekler"),
+                Oge::Dosya(_) => t!("Double-click: open. Right-click: options", "Çift tık: aç. Sağ tık: seçenekler"),
+                Oge::Kalan(_) => t!("Scroll down the list to see them all", "Listeden aşağı kaydırarak hepsini görebilirsin"),
             };
             ui.label(RichText::new(ipucu).font(tema::font(11.0)).color(SONUK));
         });
@@ -1034,8 +1035,8 @@ fn harita_bolumu(ui: &mut Ui, d: &mut DiskDurumu, simdi: f64) {
         let mut plan = SilmePlani::default();
         let ad = yol.file_name().map(|s| s.to_string_lossy().into_owned()).unwrap_or_else(|| yol.display().to_string());
         plan.ekle(SilmeKalemi { ad: ad.clone(), yol: yol.clone(), boyut, dosya, icerik: false });
-        let ne = if matches!(kaynak, SilmeKaynak::Tarama(..)) { "klasörü" } else { "dosyası" };
-        d.onay = Some(Onay { baslik: format!("\"{ad}\" {ne} Geri Dönüşüm Kutusu'na taşınacak"), plan, kaynak });
+        let ne = if matches!(kaynak, SilmeKaynak::Tarama(..)) { t!("folder", "klasörü") } else { t!("file", "dosyası") };
+        d.onay = Some(Onay { baslik: tf!("\"{ad}\" {ne} will be moved to the Recycle Bin", "\"{ad}\" {ne} Geri Dönüşüm Kutusu'na taşınacak"), plan, kaynak });
     }
 }
 
@@ -1080,18 +1081,18 @@ fn alt_eylem_cubugu(ui: &mut Ui, metin: String, boyut: u64, etkin: bool) -> bool
     let y = ui.interact(br, ui.scope_id().with("alt_eylem"), if etkin { Sense::click() } else { Sense::hover() });
     let h = ui.ctx().animate_bool_with_time(y.id, etkin && y.hovered(), 0.08);
     ui.painter().rect_filled(br, CornerRadius::same(10), if etkin { tema::karis(HATA, Color32::from_rgb(255, 130, 150), h) } else { KART2 });
-    let yazi = if boyut > 0 { format!("{} boşalt", tarama::boyut_yazi(boyut)) } else { "Seçim yok".into() };
+    let yazi = if boyut > 0 { t!("Clear {}", "{} boşalt", tarama::boyut_yazi(boyut)) } else { t!("Nothing selected", "Seçim yok").into() };
     ui.painter().text(br.center(), Align2::CENTER_CENTER, yazi, tema::kalin(13.5), if etkin { Color32::WHITE } else { SONUK });
-    etkin && y.on_hover_text("Seçilenler Geri Dönüşüm Kutusu'na taşınır").clicked()
+    etkin && y.on_hover_text(t!("Selected items move to the Recycle Bin", "Seçilenler Geri Dönüşüm Kutusu'na taşınır")).clicked()
 }
 
 fn onbellek_bolumu(ui: &mut Ui, d: &mut DiskDurumu) {
     if d.onbellek_isi.is_some() {
-        calisiyor_ekrani(ui, "Önbellekler aranıyor…", "Kullanıcı klasörü, derleme klasörleri ve Windows geçici dosyaları. 15-30 sn sürebilir.".into(), ui.ctx().input(|i| i.time) - d.is_bas);
+        calisiyor_ekrani(ui, t!("Searching caches…", "Önbellekler aranıyor…"), t!("User folder, build folders and Windows temp files. May take 15-30 s.", "Kullanıcı klasörü, derleme klasörleri ve Windows geçici dosyaları. 15-30 sn sürebilir.").into(), ui.ctx().input(|i| i.time) - d.is_bas);
         return;
     }
     if d.onbellekler.is_empty() {
-        bos_ekran(ui, s::SUPUR, "Güvenle silinebilenleri bul", "Derleme klasörleri, paket önbellekleri ve Windows geçici dosyaları. Bul'a bas.");
+        bos_ekran(ui, s::SUPUR, t!("Find what is safe to delete", "Güvenle silinebilenleri bul"), t!("Build folders, package caches and Windows temp files. Press Find.", "Derleme klasörleri, paket önbellekleri ve Windows geçici dosyaları. Bul'a bas."));
         return;
     }
     const ESIK: u64 = 1024 * 1024;
@@ -1100,12 +1101,12 @@ fn onbellek_bolumu(ui: &mut Ui, d: &mut DiskDurumu) {
     let kucuk_toplam: u64 = kucukler.iter().map(|i| d.onbellekler[*i].boyut).sum();
     let toplam_boyut: u64 = d.onbellekler.iter().filter(|o| o.secilebilir).map(|o| o.boyut).sum();
     ui.horizontal(|ui| {
-        ui.label(RichText::new(format!("{} önbellek bulundu, silinebilir toplam {}", d.onbellekler.len(), tarama::boyut_yazi(toplam_boyut))).font(tema::font(12.5)).color(SONUK));
+        ui.label(RichText::new(t!("{} caches found, {} can be cleaned in total", "{} önbellek bulundu, silinebilir toplam {}", d.onbellekler.len(), tarama::boyut_yazi(toplam_boyut))).font(tema::font(12.5)).color(SONUK));
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-            if ui.add(egui::Button::new(RichText::new("Seçimi kaldır").color(SONUK)).frame(false)).clicked() {
+            if ui.add(egui::Button::new(RichText::new(t!("Clear selection", "Seçimi kaldır")).color(SONUK)).frame(false)).clicked() {
                 d.onbellek_secili.iter_mut().for_each(|x| *x = false);
             }
-            if ui.add(egui::Button::new(RichText::new("Önerilenleri seç").color(MOR)).frame(false)).clicked() {
+            if ui.add(egui::Button::new(RichText::new(t!("Select recommended", "Önerilenleri seç")).color(MOR)).frame(false)).clicked() {
                 for (i, o) in d.onbellekler.iter().enumerate() {
                     if let Some(v) = d.onbellek_secili.get_mut(i) {
                         *v = onerilen(o);
@@ -1140,13 +1141,13 @@ fn onbellek_bolumu(ui: &mut Ui, d: &mut DiskDurumu) {
             p.rect_filled(cubuk, CornerRadius::same(3), KART2);
             p.rect_filled(Rect::from_min_size(cubuk.min, vec2(cubuk.width() * o.boyut as f32 / en_buyuk as f32, 5.0)), CornerRadius::same(3), if o.secilebilir { CAM } else { SONUK });
             if !o.secilebilir {
-                p.text(pos2(r.right() - 196.0, r.top() + 20.0), Align2::RIGHT_CENTER, "yalnız bilgi", tema::font(11.0), UYARI);
+                p.text(pos2(r.right() - 196.0, r.top() + 20.0), Align2::RIGHT_CENTER, t!("info only", "yalnız bilgi"), tema::font(11.0), UYARI);
             }
             if y.clicked() && o.secilebilir && let Some(v) = d.onbellek_secili.get_mut(i) {
                 *v = !*v;
             }
             y.context_menu(|ui| {
-                if ui.button("Klasörde göster").clicked() {
+                if ui.button(t!("Show in folder", "Klasörde göster")).clicked() {
                     klasorde_goster(&o.yol);
                     ui.close();
                 }
@@ -1160,7 +1161,7 @@ fn onbellek_bolumu(ui: &mut Ui, d: &mut DiskDurumu) {
             let h = ui.ctx().animate_bool_with_time(y.id, y.hovered(), 0.08);
             ui.painter().rect_filled(r, CornerRadius::same(12), tema::karis(PANEL, KART, h));
             secim_kutusu(ui, Rect::from_center_size(pos2(r.left() + 24.0, r.center().y), vec2(18.0, 18.0)), hepsi, !secilebilen.is_empty());
-            ui.painter().text(pos2(r.left() + 48.0, r.center().y), Align2::LEFT_CENTER, format!("1 MB'tan küçük {} önbellek daha", kucukler.len()), tema::font(12.5), SONUK);
+            ui.painter().text(pos2(r.left() + 48.0, r.center().y), Align2::LEFT_CENTER, t!("{} more caches under 1 MB", "1 MB'tan küçük {} önbellek daha", kucukler.len()), tema::font(12.5), SONUK);
             ui.painter().text(pos2(r.right() - 16.0, r.center().y), Align2::RIGHT_CENTER, tarama::boyut_yazi(kucuk_toplam), tema::kalin(13.0), SONUK);
             if y.clicked() {
                 for i in &secilebilen {
@@ -1181,14 +1182,14 @@ fn onbellek_bolumu(ui: &mut Ui, d: &mut DiskDurumu) {
         .collect();
     let boyut: u64 = secilen.iter().map(|x| x.2).sum();
     let dosya: u64 = secilen.iter().map(|x| x.3).sum();
-    if alt_eylem_cubugu(ui, format!("{} kalem seçili  ·  {} dosya", secilen.len(), dosya), boyut, !secilen.is_empty() && d.onay.is_none() && d.silme_isi.is_none()) {
+    if alt_eylem_cubugu(ui, t!("{} items selected  ·  {} files", "{} kalem seçili  ·  {} dosya", secilen.len(), dosya), boyut, !secilen.is_empty() && d.onay.is_none() && d.silme_isi.is_none()) {
         let mut plan = SilmePlani::default();
         for (yol, icerik, boyut, dosya) in &secilen {
             let ad = yol.file_name().map(|s| s.to_string_lossy().into_owned()).unwrap_or_else(|| yol.display().to_string());
             plan.ekle(SilmeKalemi { ad, yol: yol.clone(), boyut: *boyut, dosya: *dosya, icerik: *icerik });
         }
         d.onay = Some(Onay {
-            baslik: format!("{} önbellek Geri Dönüşüm Kutusu'na taşınacak", plan.kalemler.len()),
+            baslik: t!("{} caches will be moved to the Recycle Bin", "{} önbellek Geri Dönüşüm Kutusu'na taşınacak", plan.kalemler.len()),
             plan,
             kaynak: SilmeKaynak::Onbellek(secilen.iter().map(|x| (x.0.clone(), x.1)).collect()),
         });
@@ -1198,23 +1199,23 @@ fn onbellek_bolumu(ui: &mut Ui, d: &mut DiskDurumu) {
 fn kopya_bolumu(ui: &mut Ui, d: &mut DiskDurumu) {
     if let Some(is) = &d.kopya_isi {
         let a = is.sayac.anlik();
-        calisiyor_ekrani(ui, "Kopyalar aranıyor…", format!("{}  ·  {} dosya  ·  {} aday", a.asama, a.dosya, a.aday), ui.ctx().input(|i| i.time) - d.is_bas);
+        calisiyor_ekrani(ui, t!("Searching for duplicates…", "Kopyalar aranıyor…"), format!("{}  ·  {} dosya  ·  {} aday", a.asama, a.dosya, a.aday), ui.ctx().input(|i| i.time) - d.is_bas);
         return;
     }
     if d.kopyalar.is_empty() {
-        bos_ekran(ui, s::KOPYA, "Aynı dosyanın kopyalarını bul", "İçeriği birebir aynı dosyalar bulunur. Her gruptan biri hep kalır.");
+        bos_ekran(ui, s::KOPYA, t!("Find duplicates of the same file", "Aynı dosyanın kopyalarını bul"), t!("Finds files with identical content. One from each group is always kept.", "İçeriği birebir aynı dosyalar bulunur. Her gruptan biri hep kalır."));
         return;
     }
     let toplam: u64 = d.kopyalar.iter().map(|g| g.kazanc()).sum();
     ui.horizontal(|ui| {
-        ui.label(RichText::new(format!("{} grup  ·  boşa giden {}", d.kopyalar.len(), tarama::boyut_yazi(toplam))).font(tema::font(12.5)).color(SONUK));
+        ui.label(RichText::new(t!("{} groups  ·  {} wasted", "{} grup  ·  boşa giden {}", d.kopyalar.len(), tarama::boyut_yazi(toplam))).font(tema::font(12.5)).color(SONUK));
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-            if ui.add(egui::Button::new(RichText::new("Seçimi kaldır").color(SONUK)).frame(false)).clicked() {
+            if ui.add(egui::Button::new(RichText::new(t!("Clear selection", "Seçimi kaldır")).color(SONUK)).frame(false)).clicked() {
                 for v in &mut d.kopya_secili {
                     v.iter_mut().for_each(|x| *x = false);
                 }
             }
-            if ui.add(egui::Button::new(RichText::new("Her gruptan birini tut, gerisini seç").color(MOR)).frame(false)).clicked() {
+            if ui.add(egui::Button::new(RichText::new(t!("Keep one from each group, select the rest", "Her gruptan birini tut, gerisini seç")).color(MOR)).frame(false)).clicked() {
                 for v in &mut d.kopya_secili {
                     for (i, x) in v.iter_mut().enumerate() {
                         *x = i > 0;
@@ -1272,14 +1273,14 @@ fn kopya_bolumu(ui: &mut Ui, d: &mut DiskDurumu) {
         }
     }
     let boyut: u64 = secilen.iter().map(|x| x.1).sum();
-    if alt_eylem_cubugu(ui, format!("{} kopya seçili", secilen.len()), boyut, !secilen.is_empty() && d.onay.is_none() && d.silme_isi.is_none()) {
+    if alt_eylem_cubugu(ui, t!("{} duplicates selected", "{} kopya seçili", secilen.len()), boyut, !secilen.is_empty() && d.onay.is_none() && d.silme_isi.is_none()) {
         let mut plan = SilmePlani::default();
         for (yol, boyut) in &secilen {
             let ad = yol.file_name().map(|s| s.to_string_lossy().into_owned()).unwrap_or_else(|| yol.display().to_string());
             plan.ekle(SilmeKalemi { ad, yol: yol.clone(), boyut: *boyut, dosya: 1, icerik: false });
         }
         d.onay = Some(Onay {
-            baslik: format!("{} kopya dosya Geri Dönüşüm Kutusu'na taşınacak", plan.kalemler.len()),
+            baslik: t!("{} duplicate files will be moved to the Recycle Bin", "{} kopya dosya Geri Dönüşüm Kutusu'na taşınacak", plan.kalemler.len()),
             plan,
             kaynak: SilmeKaynak::Kopya(secilen.iter().map(|x| x.0.clone()).collect()),
         });
@@ -1297,7 +1298,7 @@ fn onay_penceresi(ui: &Ui, d: &mut DiskDurumu) {
             ui.label(RichText::new(&onay.baslik).font(tema::kalin(15.5)).color(YAZI));
         });
         ui.add_space(6.0);
-        ui.label(RichText::new(format!("Toplam {}, {} dosya. Kalıcı silinmez: Geri Dönüşüm Kutusu'ndan geri alabilirsin.", tarama::boyut_yazi(onay.plan.boyut), onay.plan.dosya)).font(tema::font(12.5)).color(SONUK));
+        ui.label(RichText::new(t!("Total {}, {} files. Nothing is permanently deleted: you can restore them from the Recycle Bin.", "Toplam {}, {} dosya. Kalıcı silinmez: Geri Dönüşüm Kutusu'ndan geri alabilirsin.", tarama::boyut_yazi(onay.plan.boyut), onay.plan.dosya)).font(tema::font(12.5)).color(SONUK));
         ui.add_space(12.0);
         egui::Frame::new().fill(ZEMIN).corner_radius(10).inner_margin(10).show(ui, |ui| {
             egui::ScrollArea::vertical().max_height(220.0).show(ui, |ui| {
@@ -1312,10 +1313,10 @@ fn onay_penceresi(ui: &Ui, d: &mut DiskDurumu) {
         });
         ui.add_space(16.0);
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-            if ui.add(egui::Button::new(RichText::new("Geri Dönüşüm'e taşı").font(tema::kalin(13.0)).color(Color32::WHITE)).fill(HATA).min_size(vec2(170.0, 34.0)).corner_radius(9)).clicked() {
+            if ui.add(egui::Button::new(RichText::new(t!("Move to Recycle Bin", "Geri Dönüşüm'e taşı")).font(tema::kalin(13.0)).color(Color32::WHITE)).fill(HATA).min_size(vec2(170.0, 34.0)).corner_radius(9)).clicked() {
                 uygula = true;
             }
-            if ui.add(egui::Button::new("Vazgeç").min_size(vec2(90.0, 34.0)).corner_radius(9)).clicked() {
+            if ui.add(egui::Button::new(t!("Cancel", "Vazgeç")).min_size(vec2(90.0, 34.0)).corner_radius(9)).clicked() {
                 vazgec = true;
             }
         });
@@ -1329,7 +1330,7 @@ fn onay_penceresi(ui: &Ui, d: &mut DiskDurumu) {
         let sonuc: Arc<Mutex<Option<SilmeSonucu>>> = Arc::new(Mutex::new(None));
         let plan = onay.plan.clone();
         let sonuc2 = sonuc.clone();
-        d.mesaj = Some("Geri Dönüşüm Kutusu'na taşınıyor…".into());
+        d.mesaj = Some(t!("Moving to the Recycle Bin…", "Geri Dönüşüm Kutusu'na taşınıyor…").into());
         d.silme_hatalari.clear();
         d.silme_isi = Some(IsSilme { sonuc, kaynak: onay.kaynak });
         std::thread::spawn(move || {

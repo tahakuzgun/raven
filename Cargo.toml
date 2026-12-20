@@ -58,6 +58,7 @@ raven-yardimci = { path = "crates/raven-yardimci" }
 raven-indirici = { path = "crates/raven-indirici" }
 raven-gorsel = { path = "crates/raven-gorsel" }
 raven-disk = { path = "crates/raven-disk" }
+raven-dil = { path = "crates/raven-dil" }
 raven-sesed = { path = "crates/raven-sesed" }
 raven-yz = { path = "crates/raven-yz" }
 raven-altyazi = { path = "crates/raven-altyazi" }

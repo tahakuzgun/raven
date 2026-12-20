@@ -172,6 +172,7 @@ fn gorunmeyenleri_bosalt(app: &mut FilmcraftApp) {
 }
 
 fn govde_ic(app: &mut FilmcraftApp, ui: &mut egui::Ui, icerik: impl FnOnce(&mut FilmcraftApp, &mut egui::Ui)) {
+    raven_dil::set_turkish(crate::i18n::code(crate::i18n::lang()) == "tr");
     raven_yazi_tipleri(ui.ctx());
     #[cfg(not(target_arch = "wasm32"))]
     super::hizli_aktar::denetle(app, ui.ctx());

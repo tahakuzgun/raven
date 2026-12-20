@@ -1,5 +1,6 @@
 //! PNG kayıpsız sıkıştırma (oxipng): seviye seçimi ve metadata temizleme.
 
+use raven_dil::t;
 use anyhow::{Context, Result};
 use rayon::prelude::*;
 use std::path::{Path, PathBuf};
@@ -44,20 +45,20 @@ pub fn secenekler(ayar: &SikistirmaAyar) -> oxipng::Options {
 /// PNG baytlarını kayıpsız sıkıştırır.
 pub fn sikistir_veri(veri: &[u8], ayar: &SikistirmaAyar) -> Result<Vec<u8>> {
     let secenek = secenekler(ayar);
-    oxipng::optimize_from_memory(veri, &secenek).context("png sıkıştırılamadı")
+    oxipng::optimize_from_memory(veri, &secenek).context(t!("could not compress PNG", "png sıkıştırılamadı"))
 }
 
 /// Tek PNG dosyasını sıkıştırıp `hedef`e yazar. Hedefler aynıysa üzerine yazar.
 pub fn sikistir_dosya(kaynak: &Path, hedef: &Path, ayar: &SikistirmaAyar) -> Result<SikistirmaSonuc> {
-    let veri = std::fs::read(kaynak).with_context(|| format!("{} okunamadı", kaynak.display()))?;
+    let veri = std::fs::read(kaynak).with_context(|| t!("{} could not be read", "{} okunamadı", kaynak.display()))?;
     let once = veri.len() as u64;
     let son = sikistir_veri(&veri, ayar)?;
     if let Some(ust) = hedef.parent() {
         if !ust.as_os_str().is_empty() {
-            std::fs::create_dir_all(ust).with_context(|| format!("{} klasörü açılamadı", ust.display()))?;
+            std::fs::create_dir_all(ust).with_context(|| t!("{} folder could not be opened", "{} klasörü açılamadı", ust.display()))?;
         }
     }
-    std::fs::write(hedef, &son).with_context(|| format!("{} yazılamadı", hedef.display()))?;
+    std::fs::write(hedef, &son).with_context(|| t!("{} could not be written", "{} yazılamadı", hedef.display()))?;
     let sonra = son.len() as u64;
     let kazanc = if once > 0 { (1.0 - sonra as f64 / once as f64) * 100.0 } else { 0.0 };
     Ok(SikistirmaSonuc { kaynak: kaynak.to_path_buf(), cikti: hedef.to_path_buf(), once, sonra, kazanc })

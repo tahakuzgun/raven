@@ -1,5 +1,6 @@
 //! Ses dönüştürme: WAV / MP3 / M4A / OGG / FLAC, örnekleme hızı ve mono/stereo; dosya ya da klasör.
 
+use raven_dil::{t, tf};
 use crate::ffmpeg;
 use anyhow::{Context, Result, bail};
 use std::path::{Path, PathBuf};
@@ -50,7 +51,7 @@ impl FromStr for Bicim {
             "m4a" | "aac" | "mp4" => Ok(Bicim::M4a),
             "ogg" | "vorbis" | "opus" => Ok(Bicim::Ogg),
             "flac" => Ok(Bicim::Flac),
-            x => bail!("bilinmeyen biçim: {x} (wav, mp3, m4a, ogg, flac)"),
+            x => bail!(tf!("unknown format: {x} (wav, mp3, m4a, ogg, flac)", "bilinmeyen biçim: {x} (wav, mp3, m4a, ogg, flac)")),
         }
     }
 }
@@ -82,7 +83,7 @@ impl FromStr for Kanal {
         match s.trim().to_lowercase().as_str() {
             "mono" | "1" => Ok(Kanal::Mono),
             "stereo" | "2" => Ok(Kanal::Stereo),
-            x => bail!("kanal mono ya da stereo olmalı: {x}"),
+            x => bail!(tf!("channel must be mono or stereo: {x}", "kanal mono ya da stereo olmalı: {x}")),
         }
     }
 }
@@ -107,11 +108,11 @@ impl Default for DonusturAyar {
 impl DonusturAyar {
     fn denetle(&self) -> Result<()> {
         if !(8..=512).contains(&self.kalite) {
-            bail!("kalite 8..512 kb/sn arasında olmalı: {}", self.kalite);
+            bail!(t!("quality must be between 8 and 512 kb/s: {}", "kalite 8..512 kb/sn arasında olmalı: {}", self.kalite));
         }
         if let Some(hz) = self.ornek_hz {
             if !(8000..=192_000).contains(&hz) {
-                bail!("örnekleme hızı 8000..192000 Hz arasında olmalı: {hz}");
+                bail!(tf!("sample rate must be between 8000 and 192000 Hz: {hz}", "örnekleme hızı 8000..192000 Hz arasında olmalı: {hz}"));
             }
         }
         Ok(())
@@ -148,7 +149,7 @@ pub fn donustur_dosya(kaynak: &Path, cikti: &Path, ayar: &DonusturAyar) -> Resul
         bail!("dosya yok: {}", kaynak.display());
     }
     if let Some(d) = cikti.parent() {
-        std::fs::create_dir_all(d).with_context(|| format!("klasör açılamadı: {}", d.display()))?;
+        std::fs::create_dir_all(d).with_context(|| t!("could not open folder: {}", "klasör açılamadı: {}", d.display()))?;
     }
     let mut args: Vec<String> = vec![
         "-i".into(),
@@ -159,9 +160,9 @@ pub fn donustur_dosya(kaynak: &Path, cikti: &Path, ayar: &DonusturAyar) -> Resul
     ];
     args.extend(ayar.ffmpeg_args());
     args.push(cikti.to_string_lossy().into_owned());
-    ffmpeg::ffmpeg(&args).with_context(|| format!("{} dönüştürülemedi", kaynak.display()))?;
+    ffmpeg::ffmpeg(&args).with_context(|| t!("{} could not be converted", "{} dönüştürülemedi", kaynak.display()))?;
     if !cikti.is_file() {
-        bail!("çıktı yazılmadı: {}", cikti.display());
+        bail!(t!("output was not written: {}", "çıktı yazılmadı: {}", cikti.display()));
     }
     let bayt = std::fs::metadata(cikti).map(|m| m.len()).unwrap_or(0);
     Ok(DonusturSonuc { kaynak: kaynak.to_path_buf(), cikti: cikti.to_path_buf(), bayt })
@@ -175,14 +176,14 @@ fn ses_uzantisi(yol: &Path) -> bool {
 /// Dosya/klasör karışık girdilerden ses dosyalarını toplar (klasörler tek düzey taranır).
 pub fn yollari_topla(girdiler: &[String]) -> Result<Vec<PathBuf>> {
     if girdiler.is_empty() {
-        bail!("dosya ya da klasör ver");
+        bail!(t!("give a file or folder", "dosya ya da klasör ver"));
     }
     let mut yollar = Vec::new();
     for g in girdiler {
         let p = PathBuf::from(g);
         if p.is_dir() {
             let mut yerliler: Vec<PathBuf> = std::fs::read_dir(&p)
-                .with_context(|| format!("{} klasörü okunamadı", p.display()))?
+                .with_context(|| t!("{} folder could not be read", "{} klasörü okunamadı", p.display()))?
                 .filter_map(|e| e.ok().map(|e| e.path()))
                 .filter(|y| y.is_file() && ses_uzantisi(y))
                 .collect();

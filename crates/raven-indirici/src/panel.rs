@@ -5,6 +5,7 @@
 //!
 //! Panel görünmezken hiçbir şey çizmez, pano taranmaz. Arka plan işleri bitince pencereyi bir kez uyandırır.
 
+use raven_dil::{t, tf};
 use crate::ayar::{Cozunurluk, IndirmeAyar, Mp3Kalite, Tur};
 use crate::bilgi::VideoBilgi;
 use crate::kuyruk::{Durum, Kuyruk, OgeGorunum};
@@ -155,7 +156,7 @@ impl IndiriciDurumu {
         });
         self.guncelleme = Some(al);
         self.tekrar_url = tekrar;
-        self.mesaj = Some("yt-dlp güncelleniyor…".into());
+        self.mesaj = Some(t!("Updating yt-dlp…", "yt-dlp güncelleniyor…").into());
     }
 
     /// Panoyu okur; bağlantı varsa `onerilen`e koyar. Yalnız panel görünürken çağrılır.
@@ -300,7 +301,7 @@ impl IndiriciDurumu {
 
     fn indir(&mut self) {
         if pano_baglanti(self.url.trim()).is_none() {
-            self.mesaj = Some("geçerli bir bağlantı gir (http ile başlamalı)".into());
+            self.mesaj = Some(t!("enter a valid link (it must start with http)", "geçerli bir bağlantı gir (http ile başlamalı)").into());
             return;
         }
         let id = self.kuyruk.ekle(self.ayar_olustur());
@@ -351,15 +352,15 @@ fn dosya_ac(dosya: &Path) {
 
 fn durum_yazi(d: &Durum) -> String {
     match d {
-        Durum::Bekliyor => "Sırada".into(),
-        Durum::Hazirlaniyor => "Hazırlanıyor…".into(),
+        Durum::Bekliyor => t!("Queued", "Sırada").into(),
+        Durum::Hazirlaniyor => t!("Preparing…", "Hazırlanıyor…").into(),
         Durum::Iniyor { yuzde, hiz, kalan } => format!("%{yuzde:.0}  ·  {}  ·  kalan {}", crate::ilerleme::hiz_yazi(*hiz), crate::ilerleme::kalan_yazi(*kalan)),
         Durum::Bitti { dosyalar } => {
             let ad = dosyalar.first().and_then(|p| p.file_name()).and_then(|s| s.to_str()).unwrap_or("dosya");
             if dosyalar.len() > 1 { format!("Bitti  ·  {} dosya", dosyalar.len()) } else { format!("Bitti  ·  {ad}") }
         }
         Durum::Hata { mesaj } => format!("Hata: {mesaj}"),
-        Durum::Iptal => "İptal edildi".into(),
+        Durum::Iptal => t!("Cancelled", "İptal edildi").into(),
     }
 }
 
@@ -496,14 +497,14 @@ pub fn panel(ui: &mut Ui, d: &mut IndiriciDurumu) {
 
 fn ust_bolum(ui: &mut Ui, d: &mut IndiriciDurumu, ctx: &egui::Context, en: f32) {
     ui.horizontal(|ui| {
-        ui.label(egui::RichText::new("İndirici").font(tema::kalin(22.0)).color(YAZI));
+        ui.label(egui::RichText::new(t!("Downloader", "İndirici")).font(tema::kalin(22.0)).color(YAZI));
         ui.add_space(6.0);
-        ui.label(egui::RichText::new("YouTube, Instagram, TikTok, X ve yüzlerce site").font(tema::font(12.5)).color(SONUK));
+        ui.label(egui::RichText::new(t!("YouTube, Instagram, TikTok, X and hundreds of sites", "YouTube, Instagram, TikTok, X ve yüzlerce site")).font(tema::font(12.5)).color(SONUK));
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-            if simge_dugme(ui, s::AYAR, "İndirme ayarları", 34.0).clicked() {
+            if simge_dugme(ui, s::AYAR, t!("Download settings", "İndirme ayarları"), 34.0).clicked() {
                 d.ayarlar_acik = !d.ayarlar_acik;
             }
-            if simge_dugme(ui, s::KLASOR, &format!("İndirme klasörünü aç: {}", d.hedef_klasor), 34.0).clicked() {
+            if simge_dugme(ui, s::KLASOR, &t!("Open download folder: {}", "İndirme klasörünü aç: {}", d.hedef_klasor), 34.0).clicked() {
                 klasor_ac(Path::new(d.hedef_klasor.trim()));
             }
         });
@@ -527,7 +528,7 @@ fn ust_bolum(ui: &mut Ui, d: &mut IndiriciDurumu, ctx: &egui::Context, en: f32) 
     let eski = d.url.clone();
     let yanit = ui.put(
         kutu,
-        egui::TextEdit::singleline(&mut d.url).id(url_id).hint_text("Bağlantıyı yapıştır…").font(tema::font(15.0)).frame(egui::Frame::NONE).vertical_align(egui::Align::Center),
+        egui::TextEdit::singleline(&mut d.url).id(url_id).hint_text(t!("Paste link…", "Bağlantıyı yapıştır…")).font(tema::font(15.0)).frame(egui::Frame::NONE).vertical_align(egui::Align::Center),
     );
     if d.url != eski {
         d.url_degisti = Some(Instant::now());
@@ -538,7 +539,7 @@ fn ust_bolum(ui: &mut Ui, d: &mut IndiriciDurumu, ctx: &egui::Context, en: f32) 
     let enter = yanit.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
     let dugme_r = Rect::from_min_size(pos2(r.right() - dugme_en - 8.0, r.top() + 8.0), vec2(dugme_en, boy - 16.0));
     let gecerli = pano_baglanti(d.url.trim()).is_some();
-    let dugme = ui.put(dugme_r, |ui: &mut Ui| yazi_dugme(ui, Some(s::INDIR), "İndir", true, gecerli, dugme_en, boy - 16.0));
+    let dugme = ui.put(dugme_r, |ui: &mut Ui| yazi_dugme(ui, Some(s::INDIR), t!("Download", "İndir"), true, gecerli, dugme_en, boy - 16.0));
     if (dugme.clicked() || enter) && gecerli {
         d.indir();
     }
@@ -548,12 +549,12 @@ fn ust_bolum(ui: &mut Ui, d: &mut IndiriciDurumu, ctx: &egui::Context, en: f32) 
         ui.add_space(8.0);
         ui.horizontal(|ui| {
             ui.label(egui::RichText::new(s::BAG).font(tema::simge_font(12.0)).color(KEHRIBAR));
-            ui.label(egui::RichText::new("Panoda bağlantı var:").font(tema::font(12.5)).color(SONUK));
+            ui.label(egui::RichText::new(t!("Link on the clipboard:", "Panoda bağlantı var:")).font(tema::font(12.5)).color(SONUK));
             ui.label(egui::RichText::new(kisalt(&link, 60)).font(tema::font(12.5)).color(YAZI));
-            if ui.add(egui::Button::new(egui::RichText::new("Yapıştır").color(MOR).font(tema::kalin(12.5))).frame(false)).clicked() {
+            if ui.add(egui::Button::new(egui::RichText::new(t!("Paste", "Yapıştır")).color(MOR).font(tema::kalin(12.5))).frame(false)).clicked() {
                 d.baglanti_koy(&link, ctx);
             }
-            if ui.add(egui::Button::new(egui::RichText::new("Yoksay").color(SONUK).font(tema::font(12.5))).frame(false)).clicked() {
+            if ui.add(egui::Button::new(egui::RichText::new(t!("Ignore", "Yoksay")).color(SONUK).font(tema::font(12.5))).frame(false)).clicked() {
                 d.onerilen = None;
             }
         });
@@ -595,7 +596,7 @@ fn aralik_bolumu(ui: &mut Ui, d: &mut IndiriciDurumu, en: f32) {
     egui::Frame::new().fill(PANEL).corner_radius(12).inner_margin(egui::Margin::symmetric(16, 12)).show(ui, |ui| {
         ui.set_width(en - 32.0);
         ui.horizontal(|ui| {
-            ui.checkbox(&mut d.aralik_acik, egui::RichText::new("Yalnız bir bölümünü indir").font(tema::kalin(13.0)).color(YAZI));
+            ui.checkbox(&mut d.aralik_acik, egui::RichText::new(t!("Download only a part", "Yalnız bir bölümünü indir")).font(tema::kalin(13.0)).color(YAZI));
             if d.aralik_acik {
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     let uz = (d.aralik_son - d.aralik_bas).max(0.0);
@@ -648,9 +649,9 @@ fn aralik_bolumu(ui: &mut Ui, d: &mut IndiriciDurumu, en: f32) {
                 ui.label(egui::RichText::new(ad).font(tema::font(12.0)).color(SONUK));
                 ui.add_sized(vec2(84.0, 24.0), egui::DragValue::new(v).speed(1.0).range(0.0..=ust).custom_formatter(|n, _| sure_yazi(n)).custom_parser(sure_coz));
             };
-            alan(ui, &mut d.aralik_bas, "Başlangıç");
+            alan(ui, &mut d.aralik_bas, t!("Start", "Başlangıç"));
             ui.add_space(8.0);
-            alan(ui, &mut d.aralik_son, "Bitiş");
+            alan(ui, &mut d.aralik_son, t!("End", "Bitiş"));
             if sure > 0.0 {
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     ui.label(egui::RichText::new(format!("Video {}", sure_yazi(sure))).font(tema::font(12.0)).color(SONUK));
@@ -677,7 +678,7 @@ fn bilgi_karti(ui: &mut Ui, d: &mut IndiriciDurumu, ctx: &egui::Context, en: f32
                 let satir = Rect::from_min_size(pos2(x, r.top() + 22.0 + i as f32 * 26.0), vec2((r.right() - x - 20.0) * w, 12.0));
                 ui.painter().rect_filled(satir, CornerRadius::same(4), KART2);
             }
-            ui.painter().text(pos2(x, r.bottom() - 22.0), Align2::LEFT_CENTER, "Bilgi alınıyor…", tema::font(12.0), SONUK);
+            ui.painter().text(pos2(x, r.bottom() - 22.0), Align2::LEFT_CENTER, t!("Fetching info…", "Bilgi alınıyor…"), tema::font(12.0), SONUK);
         }
         Bilgi::Hata { mesaj } => {
             let mesaj = mesaj.clone();
@@ -685,7 +686,7 @@ fn bilgi_karti(ui: &mut Ui, d: &mut IndiriciDurumu, ctx: &egui::Context, en: f32
                 ui.set_width(en - 28.0);
                 ui.horizontal(|ui| {
                     ui.label(egui::RichText::new(s::UYARI).font(tema::simge_font(16.0)).color(UYARI));
-                    ui.label(egui::RichText::new("Bu bağlantının bilgisi alınamadı. Yine de indirmeyi deneyebilirsin.").font(tema::font(13.0)).color(YAZI));
+                    ui.label(egui::RichText::new(t!("Could not get info for this link. You can still try the download.", "Bu bağlantının bilgisi alınamadı. Yine de indirmeyi deneyebilirsin.")).font(tema::font(13.0)).color(YAZI));
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                         if simge_dugme(ui, s::YENILE, "Tekrar dene", 28.0).clicked() {
                             d.bilgi_cek(ctx);
@@ -714,14 +715,14 @@ fn bilgi_karti(ui: &mut Ui, d: &mut IndiriciDurumu, ctx: &egui::Context, en: f32
             ui.painter().with_clip_rect(Rect::from_min_size(pos2(x, r.top() + 16.0), vec2(r.right() - x - 16.0, 44.0))).galley(pos2(x, r.top() + 16.0), baslik, YAZI);
             let mut alt = b.kanal.clone();
             if b.oynatma_listesi_mi {
-                alt = format!("{alt}  ·  Oynatma listesi, {} video", b.oynatma_listesi.len());
+                alt = t!("{alt}  ·  Playlist, {} videos", "{alt}  ·  Oynatma listesi, {} video", b.oynatma_listesi.len());
             }
             ui.painter().text(pos2(x, r.top() + 24.0 + baslik_boy), Align2::LEFT_TOP, alt, tema::font(12.5), SONUK);
             let site = b.web_url.split('/').nth(2).unwrap_or("").trim_start_matches("www.").to_string();
             ui.painter().text(pos2(x, r.bottom() - 22.0), Align2::LEFT_CENTER, site, tema::font(11.5), SONUK.gamma_multiply(0.8));
             if b.oynatma_listesi_mi {
                 let kutu = Rect::from_min_size(pos2(r.right() - 210.0, r.bottom() - 36.0), vec2(196.0, 26.0));
-                ui.put(kutu, egui::Checkbox::new(&mut d.oynatma_listesi, "Bütün listeyi indir"));
+                ui.put(kutu, egui::Checkbox::new(&mut d.oynatma_listesi, t!("Download the whole list", "Bütün listeyi indir")));
             }
         }
     }
@@ -732,7 +733,7 @@ fn bicim_secimi(ui: &mut Ui, d: &mut IndiriciDurumu, en: f32) {
     let ara = 12.0;
     let kart_en = (en - ara) / 2.0;
     let (r, _) = ui.allocate_exact_size(vec2(en, boy), Sense::hover());
-    let secenekler = [(true, s::VIDEO, "Video", "MP4, görüntü ve ses"), (false, s::SES, "Yalnız ses", "MP3, M4A ya da WAV")];
+    let secenekler = [(true, s::VIDEO, "Video", t!("MP4, video and audio", "MP4, görüntü ve ses")), (false, s::SES, t!("Audio only", "Yalnız ses"), "MP3, M4A ya da WAV")];
     for (i, (video, simge, ad, alt)) in secenekler.into_iter().enumerate() {
         let kart = Rect::from_min_size(pos2(r.left() + i as f32 * (kart_en + ara), r.top()), vec2(kart_en, boy));
         let secim_r = Rect::from_min_size(pos2(kart.right() - 150.0, kart.center().y - 14.0), vec2(136.0, 28.0));
@@ -774,8 +775,8 @@ fn bicim_secimi(ui: &mut Ui, d: &mut IndiriciDurumu, en: f32) {
                             }
                         }
                         ui.separator();
-                        ui.selectable_value(&mut d.tur, Tur::M4a, "M4A (kayıpsız kopya)");
-                        ui.selectable_value(&mut d.tur, Tur::Wav, "WAV (düzenleme için)");
+                        ui.selectable_value(&mut d.tur, Tur::M4a, t!("M4A (lossless copy)", "M4A (kayıpsız kopya)"));
+                        ui.selectable_value(&mut d.tur, Tur::Wav, t!("WAV (for editing)", "WAV (düzenleme için)"));
                     });
                 }
             });
@@ -787,48 +788,48 @@ fn ayarlar_karti(ui: &mut Ui, d: &mut IndiriciDurumu, en: f32) {
     egui::Frame::new().fill(PANEL).corner_radius(12).inner_margin(16).stroke(Stroke::new(1.0, CIZGI)).show(ui, |ui| {
         ui.set_width(en - 32.0);
         egui::Grid::new("indir_ayar").num_columns(2).spacing(vec2(16.0, 12.0)).show(ui, |ui| {
-            ui.label(egui::RichText::new("Klasör").color(SONUK));
+            ui.label(egui::RichText::new(t!("Folder", "Klasör")).color(SONUK));
             ui.horizontal(|ui| {
                 ui.add_sized(vec2((en - 260.0).max(200.0), 26.0), egui::TextEdit::singleline(&mut d.hedef_klasor));
-                if ui.button("Değiştir…").clicked()
+                if ui.button(t!("Change…", "Değiştir…")).clicked()
                     && let Some(k) = rfd::FileDialog::new().set_directory(d.hedef_klasor.trim()).pick_folder()
                 {
                     d.hedef_klasor = k.display().to_string();
                 }
             });
             ui.end_row();
-            ui.label(egui::RichText::new("Dosya adı").color(SONUK));
+            ui.label(egui::RichText::new(t!("File name", "Dosya adı")).color(SONUK));
             ui.horizontal(|ui| {
                 ui.add_sized(vec2(220.0, 26.0), egui::TextEdit::singleline(&mut d.dosya_sablonu));
                 ui.label(egui::RichText::new("%(title)s, %(id)s, %(uploader)s").font(tema::font(11.5)).color(SONUK));
             });
             ui.end_row();
-            ui.label(egui::RichText::new("Giriş isteyen siteler").color(SONUK));
+            ui.label(egui::RichText::new(t!("Sites that need sign-in", "Giriş isteyen siteler")).color(SONUK));
             ui.horizontal(|ui| {
-                let ad = d.cerez.clone().map(|c| format!("{} çerezleri", c)).unwrap_or_else(|| "Kapalı".into());
+                let ad = d.cerez.clone().map(|c| t!("{} cookies", "{} çerezleri", c)).unwrap_or_else(|| t!("Off", "Kapalı").into());
                 egui::ComboBox::from_id_salt("cerez").selected_text(ad).width(170.0).show_ui(ui, |ui| {
-                    ui.selectable_value(&mut d.cerez, None, "Kapalı");
+                    ui.selectable_value(&mut d.cerez, None, t!("Off", "Kapalı"));
                     for t in ["firefox", "chrome", "edge", "brave", "opera"] {
-                        ui.selectable_value(&mut d.cerez, Some(t.to_string()), format!("{t} çerezleri"));
+                        ui.selectable_value(&mut d.cerez, Some(t.to_string()), tf!("{t} cookies", "{t} çerezleri"));
                     }
                 });
-                ui.label(egui::RichText::new("Instagram, X, yaş sınırlı videolar için. Tarayıcıda o siteye giriş yapmış olmalısın.").font(tema::font(11.0)).color(SONUK));
+                ui.label(egui::RichText::new(t!("For Instagram, X and age-restricted videos. You must be signed in to that site in your browser.", "Instagram, X, yaş sınırlı videolar için. Tarayıcıda o siteye giriş yapmış olmalısın.")).font(tema::font(11.0)).color(SONUK));
             });
             ui.end_row();
             ui.label(egui::RichText::new("yt-dlp").color(SONUK));
             ui.horizontal(|ui| {
-                if ui.add_enabled(d.guncelleme.is_none(), egui::Button::new("Şimdi güncelle")).clicked() {
+                if ui.add_enabled(d.guncelleme.is_none(), egui::Button::new(t!("Update now", "Şimdi güncelle"))).clicked() {
                     let c = ui.ctx().clone();
                     d.guncelle(None, &c);
                 }
-                ui.label(egui::RichText::new("Günde bir kez kendiliğinden güncellenir.").font(tema::font(11.0)).color(SONUK));
+                ui.label(egui::RichText::new(t!("Updates itself once a day.", "Günde bir kez kendiliğinden güncellenir.")).font(tema::font(11.0)).color(SONUK));
             });
             ui.end_row();
-            ui.label(egui::RichText::new("Ekler").color(SONUK));
+            ui.label(egui::RichText::new(t!("Extras", "Ekler")).color(SONUK));
             ui.horizontal(|ui| {
-                ui.checkbox(&mut d.altyazi, "Altyazı (tr, en)");
+                ui.checkbox(&mut d.altyazi, t!("Subtitles (tr, en)", "Altyazı (tr, en)"));
                 ui.add_space(12.0);
-                ui.checkbox(&mut d.kucuk_resim, "Küçük resmi de kaydet");
+                ui.checkbox(&mut d.kucuk_resim, t!("Also save the thumbnail", "Küçük resmi de kaydet"));
             });
             ui.end_row();
         });
@@ -838,14 +839,14 @@ fn ayarlar_karti(ui: &mut Ui, d: &mut IndiriciDurumu, en: f32) {
 fn kuyruk_bolumu(ui: &mut Ui, d: &mut IndiriciDurumu, en: f32) {
     let ogeler = d.kuyruk.anlik();
     ui.horizontal(|ui| {
-        ui.label(egui::RichText::new("İndirmeler").font(tema::kalin(16.0)).color(YAZI));
+        ui.label(egui::RichText::new(t!("Downloads", "İndirmeler")).font(tema::kalin(16.0)).color(YAZI));
         let calisan = ogeler.iter().filter(|o| o.durum.calisiyor_mu()).count();
         if !ogeler.is_empty() {
-            let m = if calisan > 0 { format!("{calisan} sürüyor, {} toplam", ogeler.len()) } else { format!("{} öğe", ogeler.len()) };
+            let m = if calisan > 0 { t!("{calisan} running, {} total", "{calisan} sürüyor, {} toplam", ogeler.len()) } else { t!("{} items", "{} öğe", ogeler.len()) };
             ui.label(egui::RichText::new(m).font(tema::font(12.0)).color(SONUK));
         }
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-            if ogeler.iter().any(|o| o.durum.bitmis_mi()) && ui.add(egui::Button::new(egui::RichText::new("Bitenleri temizle").color(SONUK).font(tema::font(12.5))).frame(false)).clicked() {
+            if ogeler.iter().any(|o| o.durum.bitmis_mi()) && ui.add(egui::Button::new(egui::RichText::new(t!("Clear finished", "Bitenleri temizle")).color(SONUK).font(tema::font(12.5))).frame(false)).clicked() {
                 d.kuyruk.bitmisleri_temizle();
             }
         });
@@ -855,7 +856,7 @@ fn kuyruk_bolumu(ui: &mut Ui, d: &mut IndiriciDurumu, en: f32) {
         let (r, _) = ui.allocate_exact_size(vec2(en, 120.0), Sense::hover());
         ui.painter().rect_stroke(r, CornerRadius::same(14), Stroke::new(1.0, CIZGI), StrokeKind::Inside);
         ui.painter().text(pos2(r.center().x, r.center().y - 14.0), Align2::CENTER_CENTER, s::INDIR, tema::simge_font(22.0), SONUK.gamma_multiply(0.6));
-        ui.painter().text(pos2(r.center().x, r.center().y + 16.0), Align2::CENTER_CENTER, "Henüz indirme yok. Bir bağlantı yapıştırıp İndir'e bas.", tema::font(13.0), SONUK);
+        ui.painter().text(pos2(r.center().x, r.center().y + 16.0), Align2::CENTER_CENTER, t!("No downloads yet. Paste a link and press Download.", "Henüz indirme yok. Bir bağlantı yapıştırıp İndir'e bas."), tema::font(13.0), SONUK);
         return;
     }
     for o in ogeler.iter().rev() {
@@ -898,25 +899,25 @@ fn oge_karti(ui: &mut Ui, d: &mut IndiriciDurumu, o: &OgeGorunum, en: f32) {
     ui.new_child(egui::UiBuilder::new().max_rect(dugme_alan).layout(egui::Layout::right_to_left(egui::Align::Center))).scope(|ui| match &o.durum {
         Durum::Bitti { dosyalar } => {
             if let Some(ilk) = dosyalar.first().cloned() {
-                if simge_dugme(ui, s::KLASOR, "Klasörde göster", 32.0).clicked() {
+                if simge_dugme(ui, s::KLASOR, t!("Show in folder", "Klasörde göster"), 32.0).clicked() {
                     klasorde_goster(&ilk);
                 }
-                if simge_dugme(ui, s::OYNAT, "Aç", 32.0).clicked() {
+                if simge_dugme(ui, s::OYNAT, t!("Open", "Aç"), 32.0).clicked() {
                     dosya_ac(&ilk);
                 }
-                if simge_dugme(ui, s::VIDEO, "Video projesine ekle (açık proje yoksa yeni proje)", 32.0).clicked() {
+                if simge_dugme(ui, s::VIDEO, t!("Add to video project (new project if none is open)", "Video projesine ekle (açık proje yoksa yeni proje)"), 32.0).clicked() {
                     d.istek = Some(Istek::VideoyaEkle(ilk.clone()));
                 }
-                if simge_dugme(ui, s::SES, "Ses editöründe aç", 32.0).clicked() {
+                if simge_dugme(ui, s::SES, t!("Open in audio editor", "Ses editöründe aç"), 32.0).clicked() {
                     d.istek = Some(Istek::SesteAc(ilk.clone()));
                 }
-            } else if simge_dugme(ui, s::KLASOR, "Klasörü aç", 32.0).clicked() {
+            } else if simge_dugme(ui, s::KLASOR, t!("Open folder", "Klasörü aç"), 32.0).clicked() {
                 klasor_ac(&o.klasor);
             }
             ui.label(egui::RichText::new(s::TAMAM).font(tema::simge_font(14.0)).color(CAM));
         }
         Durum::Hata { .. } | Durum::Iptal => {
-            if simge_dugme(ui, s::KAPAT, "Listeden kaldır", 32.0).clicked() {
+            if simge_dugme(ui, s::KAPAT, t!("Remove from list", "Listeden kaldır"), 32.0).clicked() {
                 d.kuyruk.kaldir(o.id);
             }
             if simge_dugme(ui, s::YENILE, "Tekrar dene", 32.0).clicked() {
@@ -925,10 +926,10 @@ fn oge_karti(ui: &mut Ui, d: &mut IndiriciDurumu, o: &OgeGorunum, en: f32) {
                 d.kuyruk.kaldir(o.id);
             }
             if let Durum::Hata { mesaj } = &o.durum
-                && (mesaj.contains("403") || mesaj.contains("güncel") || mesaj.contains("okunamadı"))
+                && (mesaj.contains("403") || mesaj.contains("güncel") || mesaj.contains("okunamadı") || mesaj.contains("out of date") || mesaj.contains("Could not read"))
             {
                 let c = ui.ctx().clone();
-                if d.guncelleme.is_none() && simge_dugme(ui, "\u{E895}", "yt-dlp'yi güncelle ve tekrar dene (403 hatası genelde bununla düzelir)", 32.0).clicked() {
+                if d.guncelleme.is_none() && simge_dugme(ui, "\u{E895}", t!("update yt-dlp and try again (a 403 error is usually fixed this way)", "yt-dlp'yi güncelle ve tekrar dene (403 hatası genelde bununla düzelir)"), 32.0).clicked() {
                     let u = o.url.clone();
                     d.kuyruk.kaldir(o.id);
                     d.guncelle(Some(u), &c);
@@ -936,7 +937,7 @@ fn oge_karti(ui: &mut Ui, d: &mut IndiriciDurumu, o: &OgeGorunum, en: f32) {
             }
         }
         _ => {
-            if simge_dugme(ui, s::KAPAT, "İptal et", 32.0).clicked() {
+            if simge_dugme(ui, s::KAPAT, t!("Cancel", "İptal et"), 32.0).clicked() {
                 d.kuyruk.iptal(o.id);
             }
         }
@@ -961,7 +962,7 @@ mod testler {
 
     #[test]
     fn durum_yazilari() {
-        assert_eq!(durum_yazi(&Durum::Bekliyor), "Sırada");
+        assert_eq!(durum_yazi(&Durum::Bekliyor), "Queued");
         assert!(durum_yazi(&Durum::Iniyor { yuzde: 42.0, hiz: Some(1024.0), kalan: Some(65) }).contains("%42"));
         assert!(durum_yazi(&Durum::Hata { mesaj: "bölgeye kapalı".into() }).contains("bölgeye kapalı"));
         assert!(durum_yazi(&Durum::Bitti { dosyalar: vec![PathBuf::from("C:/x/a.mp4")] }).contains("a.mp4"));

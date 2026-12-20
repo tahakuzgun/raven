@@ -4,6 +4,7 @@
 //!
 //! Ses işleme `duzen::Belge` ve `isler` üzerinden yapılır; bu dosya yalnız arayüzdür.
 
+use raven_dil::{t, tf};
 use crate::donustur::{Bicim, Kanal};
 use crate::duzen::{Belge, Egri, FadeTuru};
 use crate::isler::{DisaAktarAyar, IsGirdi};
@@ -45,28 +46,28 @@ pub enum Suzgec {
 impl Suzgec {
     pub fn ad(self) -> &'static str {
         match self {
-            Suzgec::BasTiz => "Bas ve tiz",
-            Suzgec::AlcakGecir => "Alçak geçiren filtre",
-            Suzgec::YuksekGecir => "Yüksek geçiren filtre",
-            Suzgec::Gurultu => "Gürültü azalt",
-            Suzgec::Sikistirici => "Sıkıştırıcı",
-            Suzgec::Yanki => "Yankı",
-            Suzgec::Perde => "Perde (ton)",
-            Suzgec::Ters => "Tersine çevir",
-            Suzgec::SessizlikSil => "Boşlukları kısalt",
+            Suzgec::BasTiz => t!("Bass and treble", "Bas ve tiz"),
+            Suzgec::AlcakGecir => t!("Low-pass filter", "Alçak geçiren filtre"),
+            Suzgec::YuksekGecir => t!("High-pass filter", "Yüksek geçiren filtre"),
+            Suzgec::Gurultu => t!("Reduce noise", "Gürültü azalt"),
+            Suzgec::Sikistirici => t!("Compressor", "Sıkıştırıcı"),
+            Suzgec::Yanki => t!("Echo", "Yankı"),
+            Suzgec::Perde => t!("Pitch", "Perde (ton)"),
+            Suzgec::Ters => t!("Reverse", "Tersine çevir"),
+            Suzgec::SessizlikSil => t!("Shorten gaps", "Boşlukları kısalt"),
         }
     }
     fn aciklama(self) -> &'static str {
         match self {
-            Suzgec::BasTiz => "Kalın (bas) ve ince (tiz) sesleri ayrı ayrı yükseltir ya da kısar.",
-            Suzgec::AlcakGecir => "Bu frekansın üstünü keser: tıslamayı ve cızırtıyı alır, ses boğuklaşır.",
-            Suzgec::YuksekGecir => "Bu frekansın altını keser: uğultuyu, rüzgârı ve masa titreşimini alır.",
-            Suzgec::Gurultu => "Sabit arka plan gürültüsünü (fan, klima, hışırtı) azaltır. Fazlası sesi metalikleştirir.",
-            Suzgec::Sikistirici => "Yüksek yerleri bastırıp alçak yerleri yaklaştırır: konuşma daha dolgun ve eşit duyulur.",
-            Suzgec::Yanki => "Sesin gecikmiş bir kopyasını ekler.",
-            Suzgec::Perde => "Sesi inceltir ya da kalınlaştırır, hız aynı kalır. 12 yarım ton bir oktavdır.",
-            Suzgec::Ters => "Sesi sondan başa çalar.",
-            Suzgec::SessizlikSil => "Eşikten sessiz boşlukları en fazla bu süreye kısaltır. Daha kısa duraklamalara dokunmaz, konuşma doğal kalır.",
+            Suzgec::BasTiz => t!("Raises or lowers the low (bass) and high (treble) sounds separately.", "Kalın (bas) ve ince (tiz) sesleri ayrı ayrı yükseltir ya da kısar."),
+            Suzgec::AlcakGecir => t!("Cuts everything above this frequency: removes hiss and crackle, the sound gets muffled.", "Bu frekansın üstünü keser: tıslamayı ve cızırtıyı alır, ses boğuklaşır."),
+            Suzgec::YuksekGecir => t!("Cuts everything below this frequency: removes hum, wind and desk rumble.", "Bu frekansın altını keser: uğultuyu, rüzgârı ve masa titreşimini alır."),
+            Suzgec::Gurultu => t!("Reduces constant background noise (fan, AC, rustle). Too much makes the sound metallic.", "Sabit arka plan gürültüsünü (fan, klima, hışırtı) azaltır. Fazlası sesi metalikleştirir."),
+            Suzgec::Sikistirici => t!("Presses down loud parts and lifts quiet ones: speech sounds fuller and more even.", "Yüksek yerleri bastırıp alçak yerleri yaklaştırır: konuşma daha dolgun ve eşit duyulur."),
+            Suzgec::Yanki => t!("Adds a delayed copy of the sound.", "Sesin gecikmiş bir kopyasını ekler."),
+            Suzgec::Perde => t!("Makes the sound higher or lower, speed stays the same. 12 semitones make one octave.", "Sesi inceltir ya da kalınlaştırır, hız aynı kalır. 12 yarım ton bir oktavdır."),
+            Suzgec::Ters => t!("Plays the sound backwards.", "Sesi sondan başa çalar."),
+            Suzgec::SessizlikSil => t!("Shortens silent gaps above the threshold to at most this length. Shorter pauses are left alone, so speech stays natural.", "Eşikten sessiz boşlukları en fazla bu süreye kısaltır. Daha kısa duraklamalara dokunmaz, konuşma doğal kalır."),
         }
     }
     pub fn hepsi() -> [Suzgec; 9] {
@@ -210,84 +211,84 @@ pub fn ciz(ui: &mut Ui, d: &mut SesDurumu, ctx: &egui::Context) {
     egui::Panel::top("ses_arac").exact_size(50.0).frame(egui::Frame::new().fill(PANEL).inner_margin(egui::Margin::symmetric(10, 0))).show_inside(ui, |ui| {
         ui.horizontal_centered(|ui| {
             ui.spacing_mut().item_spacing.x = 2.0;
-            menu(ui, "Dosya", |ui| {
-                if menu_ogesi(ui, "Aç…", "Ctrl+O", bos) {
+            menu(ui, t!("File", "Dosya"), |ui| {
+                if menu_ogesi(ui, t!("Open…", "Aç…"), "Ctrl+O", bos) {
                     dosya_sec(d, ctx);
                 }
                 ui.separator();
-                if menu_ogesi(ui, "Dışa aktar…", "Ctrl+Shift+E", var && bos) {
+                if menu_ogesi(ui, t!("Export…", "Dışa aktar…"), "Ctrl+Shift+E", var && bos) {
                     d.disa_secim = false;
                     d.pencere = Some(Pencere::DisaAktar);
                 }
                 let secim_var = d.belge.as_ref().is_some_and(|b| b.secim.is_some());
-                if menu_ogesi(ui, "Seçimi dışa aktar…", "", secim_var && bos) {
+                if menu_ogesi(ui, t!("Export selection…", "Seçimi dışa aktar…"), "", secim_var && bos) {
                     d.disa_secim = true;
                     d.pencere = Some(Pencere::DisaAktar);
                 }
                 ui.separator();
-                if menu_ogesi(ui, "Klasörü aç", "", var) {
+                if menu_ogesi(ui, t!("Open folder", "Klasörü aç"), "", var) {
                     if let Some(k) = d.belge.as_ref().and_then(|b| b.kaynak.as_ref()).and_then(|p| p.parent()) {
                         crate::panel::klasor_ac(k);
                     }
                 }
             });
-            menu(ui, "Düzen", |ui| {
+            menu(ui, t!("Edit", "Düzen"), |ui| {
                 let secim_var = d.belge.as_ref().is_some_and(|b| b.secim.is_some());
                 let (geri, ileri) = d.belge.as_ref().map(|b| (b.geri_var(), b.yinele_var())).unwrap_or((false, false));
-                if menu_ogesi(ui, "Geri al", "Ctrl+Z", geri) {
+                if menu_ogesi(ui, t!("Undo", "Geri al"), "Ctrl+Z", geri) {
                     d.geri_ileri(false);
                 }
-                if menu_ogesi(ui, "Yinele", "Ctrl+Y", ileri) {
+                if menu_ogesi(ui, t!("Redo", "Yinele"), "Ctrl+Y", ileri) {
                     d.geri_ileri(true);
                 }
                 ui.separator();
-                if menu_ogesi(ui, "Kes", "Ctrl+X", secim_var && bos) {
+                if menu_ogesi(ui, t!("Cut", "Kes"), "Ctrl+X", secim_var && bos) {
                     duzenle(d, Islem::Kes);
                 }
-                if menu_ogesi(ui, "Kopyala", "Ctrl+C", secim_var) {
+                if menu_ogesi(ui, t!("Copy", "Kopyala"), "Ctrl+C", secim_var) {
                     duzenle(d, Islem::Kopyala);
                 }
-                if menu_ogesi(ui, "Yapıştır", "Ctrl+V", var && bos) {
+                if menu_ogesi(ui, t!("Paste", "Yapıştır"), "Ctrl+V", var && bos) {
                     duzenle(d, Islem::Yapistir);
                 }
-                if menu_ogesi(ui, "Sil", "Delete", secim_var && bos) {
+                if menu_ogesi(ui, t!("Delete", "Sil"), "Delete", secim_var && bos) {
                     duzenle(d, Islem::Sil);
                 }
-                if menu_ogesi(ui, "Seçime kırp", "Ctrl+T", secim_var && bos) {
+                if menu_ogesi(ui, t!("Trim to selection", "Seçime kırp"), "Ctrl+T", secim_var && bos) {
                     duzenle(d, Islem::Kirp);
                 }
                 ui.separator();
-                if menu_ogesi(ui, "Hepsini seç", "Ctrl+A", var) {
+                if menu_ogesi(ui, t!("Select all", "Hepsini seç"), "Ctrl+A", var) {
                     if let Some(b) = &mut d.belge {
                         let n = b.kare_sayisi();
                         b.secim_kur_kare(0, n);
                     }
                 }
-                if menu_ogesi(ui, "Seçimi kaldır", "Esc", secim_var) {
+                if menu_ogesi(ui, t!("Clear selection", "Seçimi kaldır"), "Esc", secim_var) {
                     if let Some(b) = &mut d.belge {
                         b.secim_temizle();
                     }
                 }
             });
-            menu(ui, "Efekt", |ui| {
+            menu(ui, t!("Effect", "Efekt"), |ui| {
                 let e = var && bos;
-                if menu_ogesi(ui, "Giriş fade…", "", e) {
+                if menu_ogesi(ui, t!("Fade in…", "Giriş fade…"), "", e) {
                     d.pencere = Some(Pencere::Fade(FadeTuru::Giris));
                 }
-                if menu_ogesi(ui, "Çıkış fade…", "", e) {
+                if menu_ogesi(ui, t!("Fade out…", "Çıkış fade…"), "", e) {
                     d.pencere = Some(Pencere::Fade(FadeTuru::Cikis));
                 }
                 ui.separator();
-                if menu_ogesi(ui, "Kazanç…", "", e) {
+                if menu_ogesi(ui, t!("Gain…", "Kazanç…"), "", e) {
                     d.pencere = Some(Pencere::Kazanc);
                 }
-                if menu_ogesi(ui, "Normalleştir (LUFS)…", "", e) {
+                if menu_ogesi(ui, t!("Normalize (LUFS)…", "Normalleştir (LUFS)…"), "", e) {
                     d.pencere = Some(Pencere::Normallestir);
                 }
-                if menu_ogesi(ui, "Tepe sınırlayıcı…", "", e) {
+                if menu_ogesi(ui, t!("Peak limiter…", "Tepe sınırlayıcı…"), "", e) {
                     d.pencere = Some(Pencere::Sinirla);
                 }
-                if menu_ogesi(ui, "Hız (perde korunur)…", "", e) {
+                if menu_ogesi(ui, t!("Speed (keep pitch)…", "Hız (perde korunur)…"), "", e) {
                     d.pencere = Some(Pencere::Hiz);
                 }
                 ui.separator();
@@ -297,16 +298,16 @@ pub fn ciz(ui: &mut Ui, d: &mut SesDurumu, ctx: &egui::Context) {
                     }
                 }
                 ui.separator();
-                if menu_ogesi(ui, "Sessizlik ekle…", "", e) {
+                if menu_ogesi(ui, t!("Insert silence…", "Sessizlik ekle…"), "", e) {
                     d.pencere = Some(Pencere::Sessizlik);
                 }
             });
-            menu(ui, "Analiz", |ui| {
+            menu(ui, t!("Analyze", "Analiz"), |ui| {
                 let kaynak = d.belge.as_ref().and_then(|b| b.kaynak.clone()).is_some();
-                if menu_ogesi(ui, "Konuşma bölgelerini bul…", "", kaynak && bos) {
+                if menu_ogesi(ui, t!("Find speech regions…", "Konuşma bölgelerini bul…"), "", kaynak && bos) {
                     d.pencere = Some(Pencere::Konusma);
                 }
-                if menu_ogesi(ui, "Etiketleri temizle", "", !d.konusma_bolgeleri.is_empty()) {
+                if menu_ogesi(ui, t!("Clear labels", "Etiketleri temizle"), "", !d.konusma_bolgeleri.is_empty()) {
                     d.konusma_bolgeleri.clear();
                 }
             });
@@ -314,20 +315,20 @@ pub fn ciz(ui: &mut Ui, d: &mut SesDurumu, ctx: &egui::Context) {
             ayrac(ui);
 
             // Oynatma.
-            if dugme(ui, s::BASA, "Başa git (Home)", var, false).clicked() {
+            if dugme(ui, s::BASA, t!("Go to start (Home)", "Başa git (Home)"), var, false).clicked() {
                 d.calma_durdur();
                 d.imlec = 0.0;
                 d.gorunum_bas = 0.0;
             }
             oynat_dugmesi(ui, d, var && bos);
-            if dugme(ui, s::DUR, "Durdur", var, false).clicked() {
+            if dugme(ui, s::DUR, t!("Stop", "Durdur"), var, false).clicked() {
                 d.calma_durdur();
             }
             if dugme(ui, s::SONA, "Sona git (End)", var, false).clicked() {
                 d.calma_durdur();
                 d.imlec = d.sure();
             }
-            if dugme(ui, s::DONGU, "Döngü (Shift+Boşluk)", var, d.dongu).clicked() {
+            if dugme(ui, s::DONGU, t!("Loop (Shift+Space)", "Döngü (Shift+Boşluk)"), var, d.dongu).clicked() {
                 d.dongu = !d.dongu;
             }
             ayrac(ui);
@@ -341,16 +342,16 @@ pub fn ciz(ui: &mut Ui, d: &mut SesDurumu, ctx: &egui::Context) {
                 duzenle(d, Islem::Kopyala);
             }
             let pano = d.belge.as_ref().is_some_and(|b| !b.pano.is_empty());
-            if dugme(ui, s::YAPISTIR, "Yapıştır (Ctrl+V)", pano && bos, false).clicked() {
+            if dugme(ui, s::YAPISTIR, t!("Paste (Ctrl+V)", "Yapıştır (Ctrl+V)"), pano && bos, false).clicked() {
                 duzenle(d, Islem::Yapistir);
             }
             if dugme(ui, s::SIL, "Sil (Delete)", secim_var && bos, false).clicked() {
                 duzenle(d, Islem::Sil);
             }
-            if dugme(ui, s::KIRP, "Seçime kırp (Ctrl+T)", secim_var && bos, false).clicked() {
+            if dugme(ui, s::KIRP, t!("Trim to selection (Ctrl+T)", "Seçime kırp (Ctrl+T)"), secim_var && bos, false).clicked() {
                 duzenle(d, Islem::Kirp);
             }
-            if dugme(ui, s::SESSIZ, "Sessizlik ekle", var && bos, false).clicked() {
+            if dugme(ui, s::SESSIZ, t!("Insert silence", "Sessizlik ekle"), var && bos, false).clicked() {
                 d.pencere = Some(Pencere::Sessizlik);
             }
             ayrac(ui);
@@ -362,16 +363,16 @@ pub fn ciz(ui: &mut Ui, d: &mut SesDurumu, ctx: &egui::Context) {
                 d.geri_ileri(true);
             }
             ayrac(ui);
-            if dugme(ui, s::YAKIN, "Yakınlaştır (Ctrl++)", var, false).clicked() {
+            if dugme(ui, s::YAKIN, t!("Zoom in (Ctrl++)", "Yakınlaştır (Ctrl++)"), var, false).clicked() {
                 yakinlastir(d, 0.5);
             }
-            if dugme(ui, s::UZAK, "Uzaklaştır (Ctrl+-)", var, false).clicked() {
+            if dugme(ui, s::UZAK, t!("Zoom out (Ctrl+-)", "Uzaklaştır (Ctrl+-)"), var, false).clicked() {
                 yakinlastir(d, 2.0);
             }
-            if dugme(ui, s::SECIME, "Seçime sığdır (Ctrl+E)", secim_var, false).clicked() {
+            if dugme(ui, s::SECIME, t!("Fit to selection (Ctrl+E)", "Seçime sığdır (Ctrl+E)"), secim_var, false).clicked() {
                 secime_sigdir(d);
             }
-            if dugme(ui, s::TUMU, "Tümünü göster (Ctrl+F)", var, false).clicked() {
+            if dugme(ui, s::TUMU, t!("Show all (Ctrl+F)", "Tümünü göster (Ctrl+F)"), var, false).clicked() {
                 d.gorunum_bas = 0.0;
                 d.gorunum_sn = d.sure().max(0.001);
             }
@@ -410,7 +411,7 @@ fn oynat_dugmesi(ui: &mut Ui, d: &mut SesDurumu, etkin: bool) {
     ui.painter().circle_filled(r.center(), 17.0, renk);
     let simge = if d.oynuyor { s::DURAKLAT } else { s::OYNAT };
     ui.painter().text(r.center() + vec2(if d.oynuyor { 0.0 } else { 1.0 }, 0.0), Align2::CENTER_CENTER, simge, tema::simge_font(15.0), if etkin { Color32::WHITE } else { SONUK });
-    if y.on_hover_text("Oynat / duraklat (Boşluk)").clicked() {
+    if y.on_hover_text(t!("Play / pause (Space)", "Oynat / duraklat (Boşluk)")).clicked() {
         d.calma_degistir();
     }
 }
@@ -467,7 +468,7 @@ fn seviye_olcer(ui: &mut Ui, d: &mut SesDurumu) {
         }
         p.text(pos2(r.left() + 7.0, satir.center().y), Align2::CENTER_CENTER, if i == 0 { "L" } else { "R" }, tema::font(9.0), SONUK);
     }
-    y.on_hover_text("Seviye ölçer (dBFS): yeşil güvenli, sarı yüksek, kırmızı kırpılmaya yakın");
+    y.on_hover_text(t!("Level meter (dBFS): green is safe, yellow is loud, red is close to clipping", "Seviye ölçer (dBFS): yeşil güvenli, sarı yüksek, kırmızı kırpılmaya yakın"));
     if d.oynuyor || d.olcer_tepe.iter().any(|t| *t > 1e-4) {
         ui.ctx().request_repaint_after(std::time::Duration::from_millis(33));
     }
@@ -478,7 +479,7 @@ fn secim_cubugu(ui: &mut Ui, d: &mut SesDurumu) {
     let etiket = |ui: &mut Ui, m: &str| {
         ui.label(egui::RichText::new(m).font(tema::font(11.5)).color(SONUK));
     };
-    etiket(ui, "Proje hızı");
+    etiket(ui, t!("Project rate", "Proje hızı"));
     ui.label(egui::RichText::new(format!("{} Hz", crate::HIZ)).font(tema::font(12.5)).color(YAZI));
     ayrac(ui);
     let sure = d.sure();
@@ -490,11 +491,11 @@ fn secim_cubugu(ui: &mut Ui, d: &mut SesDurumu) {
         )
         .changed()
     };
-    etiket(ui, "Seçim başı");
+    etiket(ui, t!("Selection start", "Seçim başı"));
     let d1 = zaman_kutusu(ui, &mut a);
-    etiket(ui, "Sonu");
+    etiket(ui, t!("End", "Sonu"));
     let d2 = zaman_kutusu(ui, &mut b);
-    etiket(ui, "Uzunluk");
+    etiket(ui, t!("Length", "Uzunluk"));
     let mut uzunluk = (b - a).max(0.0);
     let d3 = zaman_kutusu(ui, &mut uzunluk);
     if d3 {
@@ -505,7 +506,7 @@ fn secim_cubugu(ui: &mut Ui, d: &mut SesDurumu) {
         d.imlec = a;
     }
     ayrac(ui);
-    etiket(ui, "İmleç");
+    etiket(ui, t!("Cursor", "İmleç"));
     ui.label(egui::RichText::new(zaman_tam(d.imlec)).font(egui::FontId::monospace(12.5)).color(YAZI));
 
     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
@@ -529,13 +530,13 @@ fn bos_ekran(ui: &mut Ui, d: &mut SesDurumu, ctx: &egui::Context) {
     p.rect_stroke(kutu.shrink(10.0), CornerRadius::same(12), Stroke::new(1.5, kenar), StrokeKind::Inside);
     p.circle_filled(pos2(kutu.center().x, kutu.top() + 72.0), 30.0, tema::karis(KART2, MOR, 0.25));
     p.text(pos2(kutu.center().x, kutu.top() + 72.0), Align2::CENTER_CENTER, s::SES, tema::simge_font(26.0), MOR);
-    p.text(pos2(kutu.center().x, kutu.top() + 128.0), Align2::CENTER_CENTER, "Ses ya da video dosyasını buraya bırak", tema::kalin(16.0), YAZI);
+    p.text(pos2(kutu.center().x, kutu.top() + 128.0), Align2::CENTER_CENTER, t!("Drop an audio or video file here", "Ses ya da video dosyasını buraya bırak"), tema::kalin(16.0), YAZI);
     p.text(pos2(kutu.center().x, kutu.top() + 152.0), Align2::CENTER_CENTER, "WAV, MP3, M4A, FLAC, OGG, MP4, MOV …", tema::font(12.0), SONUK);
     let dugme_r = Rect::from_center_size(pos2(kutu.center().x, kutu.top() + 196.0), vec2(150.0, 34.0));
     let y = ui.interact(dugme_r, ui.scope_id().with("ac"), Sense::click());
     let ustunde = ctx.animate_bool_with_time(y.id, y.hovered(), 0.08);
     ui.painter().rect_filled(dugme_r, CornerRadius::same(8), tema::karis(MOR, Color32::from_rgb(166, 148, 255), ustunde));
-    ui.painter().text(dugme_r.center(), Align2::CENTER_CENTER, "Dosya aç…", tema::kalin(13.5), Color32::WHITE);
+    ui.painter().text(dugme_r.center(), Align2::CENTER_CENTER, t!("Open file…", "Dosya aç…"), tema::kalin(13.5), Color32::WHITE);
     if y.clicked() && !d.mesgul() {
         dosya_sec(d, ctx);
     }
@@ -546,7 +547,7 @@ fn bos_ekran(ui: &mut Ui, d: &mut SesDurumu, ctx: &egui::Context) {
 
 pub fn dosya_sec(d: &mut SesDurumu, ctx: &egui::Context) {
     let mut dlg = rfd::FileDialog::new()
-        .set_title("Ses ya da video dosyası aç")
+        .set_title(t!("Open an audio or video file", "Ses ya da video dosyası aç"))
         .add_filter("Ses ve video", &["wav", "mp3", "m4a", "flac", "ogg", "opus", "aac", "mp4", "mov", "mkv", "webm"])
         .add_filter("Hepsi", &["*"]);
     if let Some(k) = d.belge.as_ref().and_then(|b| b.kaynak.as_ref()).and_then(|p| p.parent()) {
@@ -598,7 +599,7 @@ fn iz_basligi(ui: &mut Ui, d: &mut SesDurumu, r: Rect) {
     let yazi = ui.painter().layout(ad, tema::kalin(13.5), YAZI, kart.width() - 24.0);
     p.galley(pos2(kart.left() + 14.0, kart.top() + 12.0), yazi.clone(), YAZI);
     let y0 = kart.top() + 16.0 + yazi.size().y;
-    let bilgi = [("Süre", zaman_tam(b.sure())), ("Kanal", "Stereo".to_string()), ("Hız", format!("{} kHz", crate::HIZ / 1000))];
+    let bilgi = [(t!("Duration", "Süre"), zaman_tam(b.sure())), (t!("Channel", "Kanal"), "Stereo".to_string()), (t!("Speed", "Hız"), format!("{} kHz", crate::HIZ / 1000))];
     for (i, (k, v)) in bilgi.iter().enumerate() {
         let y = y0 + i as f32 * 19.0;
         p.text(pos2(kart.left() + 14.0, y), Align2::LEFT_TOP, *k, tema::font(11.0), SONUK);
@@ -606,7 +607,7 @@ fn iz_basligi(ui: &mut Ui, d: &mut SesDurumu, r: Rect) {
     }
     if let Some((a, bb)) = b.secim_sn() {
         let y = y0 + 3.0 * 19.0 + 6.0;
-        p.text(pos2(kart.left() + 14.0, y), Align2::LEFT_TOP, "Seçim", tema::font(11.0), SONUK);
+        p.text(pos2(kart.left() + 14.0, y), Align2::LEFT_TOP, t!("Selection", "Seçim"), tema::font(11.0), SONUK);
         p.text(pos2(kart.right() - 12.0, y), Align2::RIGHT_TOP, zaman_tam(bb - a), tema::font(11.5), MOR);
     }
     // Kapat.
@@ -616,7 +617,7 @@ fn iz_basligi(ui: &mut Ui, d: &mut SesDurumu, r: Rect) {
         ui.painter().rect_filled(kapat, CornerRadius::same(4), KART2);
     }
     ui.painter().text(kapat.center(), Align2::CENTER_CENTER, s::KAPAT, tema::simge_font(9.0), SONUK);
-    if y.on_hover_text("Dosyayı kapat").clicked() {
+    if y.on_hover_text(t!("Close file", "Dosyayı kapat")).clicked() {
         d.calma_durdur();
         d.belge = None;
         d.dalga = None;
@@ -714,35 +715,35 @@ fn dalga_ve_girdi(ui: &mut Ui, d: &mut SesDurumu, ctx: &egui::Context, r: Rect, 
         let secim_var = d.belge.as_ref().is_some_and(|b| b.secim.is_some());
         let pano = d.belge.as_ref().is_some_and(|b| !b.pano.is_empty());
         let bos = !d.mesgul();
-        if menu_ogesi(ui, "Kes", "Ctrl+X", secim_var && bos) {
+        if menu_ogesi(ui, t!("Cut", "Kes"), "Ctrl+X", secim_var && bos) {
             duzenle(d, Islem::Kes);
         }
-        if menu_ogesi(ui, "Kopyala", "Ctrl+C", secim_var) {
+        if menu_ogesi(ui, t!("Copy", "Kopyala"), "Ctrl+C", secim_var) {
             duzenle(d, Islem::Kopyala);
         }
-        if menu_ogesi(ui, "İmlece yapıştır", "Ctrl+V", pano && bos) {
+        if menu_ogesi(ui, t!("Paste at cursor", "İmlece yapıştır"), "Ctrl+V", pano && bos) {
             duzenle(d, Islem::Yapistir);
         }
-        if menu_ogesi(ui, "Sil", "Delete", secim_var && bos) {
+        if menu_ogesi(ui, t!("Delete", "Sil"), "Delete", secim_var && bos) {
             duzenle(d, Islem::Sil);
         }
-        if menu_ogesi(ui, "Seçime kırp", "Ctrl+T", secim_var && bos) {
+        if menu_ogesi(ui, t!("Trim to selection", "Seçime kırp"), "Ctrl+T", secim_var && bos) {
             duzenle(d, Islem::Kirp);
         }
         ui.separator();
-        if menu_ogesi(ui, "Sessizlik ekle…", "", bos) {
+        if menu_ogesi(ui, t!("Insert silence…", "Sessizlik ekle…"), "", bos) {
             d.pencere = Some(Pencere::Sessizlik);
         }
-        if menu_ogesi(ui, "Giriş fade…", "", bos) {
+        if menu_ogesi(ui, t!("Fade in…", "Giriş fade…"), "", bos) {
             d.pencere = Some(Pencere::Fade(FadeTuru::Giris));
         }
-        if menu_ogesi(ui, "Çıkış fade…", "", bos) {
+        if menu_ogesi(ui, t!("Fade out…", "Çıkış fade…"), "", bos) {
             d.pencere = Some(Pencere::Fade(FadeTuru::Cikis));
         }
-        if menu_ogesi(ui, "Kazanç…", "", bos) {
+        if menu_ogesi(ui, t!("Gain…", "Kazanç…"), "", bos) {
             d.pencere = Some(Pencere::Kazanc);
         }
-        ui.menu_button("Efektler", |ui| {
+        ui.menu_button(t!("Effects", "Efektler"), |ui| {
             for s in Suzgec::hepsi() {
                 if menu_ogesi(ui, &format!("{}…", s.ad()), "", bos) {
                     d.pencere = Some(Pencere::Suzgec(s));
@@ -750,7 +751,7 @@ fn dalga_ve_girdi(ui: &mut Ui, d: &mut SesDurumu, ctx: &egui::Context, r: Rect, 
             }
         });
         ui.separator();
-        if menu_ogesi(ui, "Seçimi dışa aktar…", "", secim_var && bos) {
+        if menu_ogesi(ui, t!("Export selection…", "Seçimi dışa aktar…"), "", secim_var && bos) {
             d.disa_secim = true;
             d.pencere = Some(Pencere::DisaAktar);
         }
@@ -868,10 +869,10 @@ fn etiket_seridi(ui: &mut Ui, d: &mut SesDurumu, r: Rect) {
         p.rect_filled(kutu, CornerRadius::same(5), tema::karis(KART2, tema::KEHRIBAR, 0.22));
         p.vline(x0, r.y_range(), Stroke::new(1.0, tema::KEHRIBAR.gamma_multiply(0.7)));
         if kutu.width() > 34.0 {
-            p.text(pos2(kutu.left() + 6.0, kutu.center().y), Align2::LEFT_CENTER, format!("Konuşma {}", i + 1), tema::font(10.5), YAZI);
+            p.text(pos2(kutu.left() + 6.0, kutu.center().y), Align2::LEFT_CENTER, t!("Speech {}", "Konuşma {}", i + 1), tema::font(10.5), YAZI);
         }
         let y = ui.interact(kutu, ui.scope_id().with(("etiket", i)), Sense::click());
-        if y.on_hover_text(format!("{} - {}  ({:.2} sn). Tıkla: seç", zaman_tam(bolge.bas), zaman_tam(bolge.son), bolge.sure())).clicked() {
+        if y.on_hover_text(t!("{} - {}  ({:.2} s). Click: select", "{} - {}  ({:.2} sn). Tıkla: seç", zaman_tam(bolge.bas), zaman_tam(bolge.son), bolge.sure())).clicked() {
             tikla = Some((bolge.bas, bolge.son));
         }
     }
@@ -928,8 +929,8 @@ fn duzenle(d: &mut SesDurumu, islem: Islem) {
     let Some(b) = &mut d.belge else { return };
     let sonuc = match islem {
         Islem::Kes => b.kes().map(|_| "kesildi"),
-        Islem::Kopyala => b.kopyala().map(|_| "kopyalandı"),
-        Islem::Yapistir => b.yapistir(imlec_kare).map(|_| "yapıştırıldı"),
+        Islem::Kopyala => b.kopyala().map(|_| t!("copied", "kopyalandı")),
+        Islem::Yapistir => b.yapistir(imlec_kare).map(|_| t!("pasted", "yapıştırıldı")),
         Islem::Sil => b.sil().map(|_| "silindi"),
         Islem::Kirp => match b.secim_aralik() {
             Some((a, son)) => {
@@ -944,9 +945,9 @@ fn duzenle(d: &mut SesDurumu, islem: Islem) {
                     b.secim_kur_kare(0, a);
                     r = b.sil();
                 }
-                r.map(|_| "seçime kırpıldı")
+                r.map(|_| t!("trimmed to selection", "seçime kırpıldı"))
             }
-            None => Err(anyhow::anyhow!("seçim yok")),
+            None => Err(anyhow::anyhow!(t!("no selection", "seçim yok"))),
         },
     };
     match sonuc {
@@ -1061,21 +1062,21 @@ fn kisayollar(d: &mut SesDurumu, ctx: &egui::Context) {
 fn pencereler(d: &mut SesDurumu, ctx: &egui::Context) {
     let Some(pencere) = d.pencere else { return };
     let baslik = match pencere {
-        Pencere::Fade(FadeTuru::Giris) => "Giriş fade",
-        Pencere::Fade(FadeTuru::Cikis) => "Çıkış fade",
-        Pencere::Kazanc => "Kazanç",
-        Pencere::Normallestir => "Normalleştir (LUFS)",
-        Pencere::Sinirla => "Tepe sınırlayıcı",
-        Pencere::Hiz => "Hız",
-        Pencere::Sessizlik => "Sessizlik ekle",
+        Pencere::Fade(FadeTuru::Giris) => t!("Fade in", "Giriş fade"),
+        Pencere::Fade(FadeTuru::Cikis) => t!("Fade out", "Çıkış fade"),
+        Pencere::Kazanc => t!("Gain", "Kazanç"),
+        Pencere::Normallestir => t!("Normalize (LUFS)", "Normalleştir (LUFS)"),
+        Pencere::Sinirla => t!("Peak limiter", "Tepe sınırlayıcı"),
+        Pencere::Hiz => t!("Speed", "Hız"),
+        Pencere::Sessizlik => t!("Insert silence", "Sessizlik ekle"),
         Pencere::DisaAktar => {
             if d.disa_secim {
-                "Seçimi dışa aktar"
+                t!("Export selection", "Seçimi dışa aktar")
             } else {
-                "Dışa aktar"
+                t!("Export", "Dışa aktar")
             }
         }
-        Pencere::Konusma => "Konuşma bölgelerini bul",
+        Pencere::Konusma => t!("Find speech regions", "Konuşma bölgelerini bul"),
         Pencere::Suzgec(s) => s.ad(),
     };
     let mut kapat = false;
@@ -1083,13 +1084,13 @@ fn pencereler(d: &mut SesDurumu, ctx: &egui::Context) {
     let modal = egui::Modal::new(egui::Id::unique("ses_pencere")).frame(egui::Frame::new().fill(PANEL).corner_radius(14).inner_margin(20).stroke(Stroke::new(1.0, CIZGI))).show(ctx, |ui| {
         ui.set_width(380.0);
         ui.label(egui::RichText::new(baslik).font(tema::kalin(16.0)).color(YAZI));
-        let kapsam = if d.belge.as_ref().is_some_and(|b| b.secim.is_some()) { "Seçili bölüme uygulanır." } else { "Seçim yok: bütün dosyaya uygulanır." };
+        let kapsam = if d.belge.as_ref().is_some_and(|b| b.secim.is_some()) { t!("Applies to the selected part.", "Seçili bölüme uygulanır.") } else { t!("No selection: applies to the whole file.", "Seçim yok: bütün dosyaya uygulanır.") };
         ui.add_space(4.0);
         ui.label(egui::RichText::new(kapsam).font(tema::font(12.0)).color(SONUK));
         ui.add_space(14.0);
         egui::Grid::new("ses_pencere_izgara").num_columns(2).spacing(vec2(14.0, 10.0)).show(ui, |ui| match pencere {
             Pencere::Fade(_) => {
-                ui.label("Eğri");
+                ui.label(t!("Curve", "Eğri"));
                 egui::ComboBox::from_id_salt("egri").selected_text(d.fade_egri.ad()).show_ui(ui, |ui| {
                     for e in Egri::hepsi() {
                         ui.selectable_value(&mut d.fade_egri, e, e.ad());
@@ -1098,66 +1099,66 @@ fn pencereler(d: &mut SesDurumu, ctx: &egui::Context) {
                 ui.end_row();
             }
             Pencere::Kazanc => {
-                ui.label("Kazanç");
+                ui.label(t!("Gain", "Kazanç"));
                 ui.add(egui::Slider::new(&mut d.kazanc_db, -40.0..=40.0).suffix(" dB").step_by(0.1).clamping(egui::SliderClamping::Never));
                 ui.end_row();
                 ui.label("");
-                ui.label(egui::RichText::new("+6 dB sesi yaklaşık iki kat güçlü duyurur, -6 dB yarıya indirir. Değeri kutuya da yazabilirsin.").font(tema::font(11.5)).color(SONUK));
+                ui.label(egui::RichText::new(t!("+6 dB sounds about twice as loud, -6 dB halves it. You can also type the value in the box.", "+6 dB sesi yaklaşık iki kat güçlü duyurur, -6 dB yarıya indirir. Değeri kutuya da yazabilirsin.")).font(tema::font(11.5)).color(SONUK));
                 ui.end_row();
             }
             Pencere::Suzgec(s) => {
                 let e = &mut d.efekt;
                 match s {
                     Suzgec::BasTiz => {
-                        ui.label("Bas (100 Hz)");
+                        ui.label(t!("Bass (100 Hz)", "Bas (100 Hz)"));
                         ui.add(egui::Slider::new(&mut e.bas_db, -20.0..=20.0).suffix(" dB").step_by(0.5));
                         ui.end_row();
-                        ui.label("Tiz (6 kHz)");
+                        ui.label(t!("Treble (6 kHz)", "Tiz (6 kHz)"));
                         ui.add(egui::Slider::new(&mut e.tiz_db, -20.0..=20.0).suffix(" dB").step_by(0.5));
                         ui.end_row();
                     }
                     Suzgec::AlcakGecir => {
-                        ui.label("Kesim");
+                        ui.label(t!("Cutoff", "Kesim"));
                         ui.add(egui::Slider::new(&mut e.alcak_hz, 500.0..=20000.0).logarithmic(true).suffix(" Hz"));
                         ui.end_row();
                     }
                     Suzgec::YuksekGecir => {
-                        ui.label("Kesim");
+                        ui.label(t!("Cutoff", "Kesim"));
                         ui.add(egui::Slider::new(&mut e.yuksek_hz, 20.0..=1000.0).logarithmic(true).suffix(" Hz"));
                         ui.end_row();
                     }
                     Suzgec::Gurultu => {
-                        ui.label("Azaltma");
+                        ui.label(t!("Reduction", "Azaltma"));
                         ui.add(egui::Slider::new(&mut e.gurultu_db, 1.0..=40.0).suffix(" dB"));
                         ui.end_row();
                     }
                     Suzgec::Sikistirici => {
-                        ui.label("Eşik");
+                        ui.label(t!("Threshold", "Eşik"));
                         ui.add(egui::Slider::new(&mut e.sik_esik_db, -50.0..=0.0).suffix(" dB"));
                         ui.end_row();
-                        ui.label("Oran");
+                        ui.label(t!("Ratio", "Oran"));
                         ui.add(egui::Slider::new(&mut e.sik_oran, 1.0..=20.0).suffix(" : 1"));
                         ui.end_row();
                     }
                     Suzgec::Yanki => {
-                        ui.label("Gecikme");
+                        ui.label(t!("Delay", "Gecikme"));
                         ui.add(egui::Slider::new(&mut e.yanki_ms, 20.0..=2000.0).suffix(" ms"));
                         ui.end_row();
-                        ui.label("Sönüm");
+                        ui.label(t!("Decay", "Sönüm"));
                         ui.add(egui::Slider::new(&mut e.yanki_sonum, 0.05..=0.9));
                         ui.end_row();
                     }
                     Suzgec::Perde => {
-                        ui.label("Yarım ton");
+                        ui.label(t!("Semitone", "Yarım ton"));
                         ui.add(egui::Slider::new(&mut e.perde_yarim, -12.0..=12.0).step_by(0.5));
                         ui.end_row();
                     }
                     Suzgec::Ters => {}
                     Suzgec::SessizlikSil => {
-                        ui.label("Eşik");
+                        ui.label(t!("Threshold", "Eşik"));
                         ui.add(egui::Slider::new(&mut e.sessiz_esik_db, -70.0..=-20.0).suffix(" dBFS"));
                         ui.end_row();
-                        ui.label("En uzun boşluk");
+                        ui.label(t!("Longest gap", "En uzun boşluk"));
                         ui.add(egui::Slider::new(&mut e.sessiz_sn, 0.05..=3.0).suffix(" sn"));
                         ui.end_row();
                     }
@@ -1167,43 +1168,43 @@ fn pencereler(d: &mut SesDurumu, ctx: &egui::Context) {
                 ui.end_row();
             }
             Pencere::Normallestir => {
-                ui.label("Hedef");
+                ui.label(t!("Target", "Hedef"));
                 ui.horizontal(|ui| {
-                    for (v, ad) in [(-14.0, "-14 (YouTube)"), (-16.0, "-16"), (-23.0, "-23 (yayın)")] {
+                    for (v, ad) in [(-14.0, "-14 (YouTube)"), (-16.0, "-16"), (-23.0, t!("-23 (broadcast)", "-23 (yayın)"))] {
                         ui.selectable_value(&mut d.lufs_hedef, v, ad);
                     }
                 });
                 ui.end_row();
-                ui.label("Elle");
+                ui.label(t!("Manual", "Elle"));
                 ui.add(egui::DragValue::new(&mut d.lufs_hedef).range(-40.0..=-5.0).speed(0.1).suffix(" LUFS"));
                 ui.end_row();
                 ui.label("");
-                ui.label(egui::RichText::new("LUFS algılanan ses yüksekliğidir. YouTube ve Instagram -14 civarına çeker; daha yüksek yaparsan kısılırsın.").font(tema::font(11.5)).color(SONUK));
+                ui.label(egui::RichText::new(t!("LUFS is the perceived loudness. YouTube and Instagram pull it to around -14; if you make it louder, it gets turned down.", "LUFS algılanan ses yüksekliğidir. YouTube ve Instagram -14 civarına çeker; daha yüksek yaparsan kısılırsın.")).font(tema::font(11.5)).color(SONUK));
                 ui.end_row();
             }
             Pencere::Sinirla => {
-                ui.label("Eşik");
+                ui.label(t!("Threshold", "Eşik"));
                 ui.add(egui::Slider::new(&mut d.tepe_esik_db, -12.0..=0.0).suffix(" dBFS").step_by(0.1));
                 ui.end_row();
             }
             Pencere::Hiz => {
-                ui.label("Oran");
+                ui.label(t!("Ratio", "Oran"));
                 ui.add(egui::Slider::new(&mut d.hiz_oran, 0.5..=2.0).suffix("x").step_by(0.01));
                 ui.end_row();
                 ui.label("");
-                ui.label(egui::RichText::new("Perde korunur (ffmpeg atempo). Bütün dosyaya uygulanır.").font(tema::font(11.5)).color(SONUK));
+                ui.label(egui::RichText::new(t!("Pitch is kept (ffmpeg atempo). Applies to the whole file.", "Perde korunur (ffmpeg atempo). Bütün dosyaya uygulanır.")).font(tema::font(11.5)).color(SONUK));
                 ui.end_row();
             }
             Pencere::Sessizlik => {
-                ui.label("Süre");
+                ui.label(t!("Duration", "Süre"));
                 ui.add(egui::Slider::new(&mut d.sessizlik_sn, 0.05..=10.0).suffix(" sn").logarithmic(true));
                 ui.end_row();
                 ui.label("");
-                ui.label(egui::RichText::new(format!("İmlece eklenir: {}", zaman_tam(d.imlec))).font(tema::font(11.5)).color(SONUK));
+                ui.label(egui::RichText::new(t!("Added at cursor: {}", "İmlece eklenir: {}", zaman_tam(d.imlec))).font(tema::font(11.5)).color(SONUK));
                 ui.end_row();
             }
             Pencere::DisaAktar => {
-                ui.label("Biçim");
+                ui.label(t!("Format", "Biçim"));
                 ui.horizontal(|ui| {
                     for b in [Bicim::Wav, Bicim::Mp3, Bicim::M4a, Bicim::Ogg, Bicim::Flac] {
                         if ui.selectable_value(&mut d.bicim, b, b.uzanti().to_uppercase()).changed() {
@@ -1214,7 +1215,7 @@ fn pencereler(d: &mut SesDurumu, ctx: &egui::Context) {
                 });
                 ui.end_row();
                 if !matches!(d.bicim, Bicim::Wav | Bicim::Flac) {
-                    ui.label("Kalite");
+                    ui.label(t!("Quality", "Kalite"));
                     egui::ComboBox::from_id_salt("kalite").selected_text(format!("{} kb/sn", d.kalite)).show_ui(ui, |ui| {
                         for k in [128, 192, 256, 320] {
                             ui.selectable_value(&mut d.kalite, k, format!("{k} kb/sn"));
@@ -1222,25 +1223,25 @@ fn pencereler(d: &mut SesDurumu, ctx: &egui::Context) {
                     });
                     ui.end_row();
                 }
-                ui.label("Kanal");
+                ui.label(t!("Channel", "Kanal"));
                 ui.horizontal(|ui| {
-                    ui.selectable_value(&mut d.kanal, None, "Kaynak");
+                    ui.selectable_value(&mut d.kanal, None, t!("Source", "Kaynak"));
                     ui.selectable_value(&mut d.kanal, Some(Kanal::Stereo), "Stereo");
                     ui.selectable_value(&mut d.kanal, Some(Kanal::Mono), "Mono");
                 });
                 ui.end_row();
                 if d.disa_secim {
-                    ui.label("Kenarlar");
+                    ui.label(t!("Edges", "Kenarlar"));
                     ui.vertical(|ui| {
-                        ui.checkbox(&mut d.kes_sessizlik, "Baştaki ve sondaki sessizliği kırp");
+                        ui.checkbox(&mut d.kes_sessizlik, t!("Trim silence at the start and end", "Baştaki ve sondaki sessizliği kırp"));
                         ui.horizontal(|ui| {
-                            ui.label(egui::RichText::new("Kısa fade").color(SONUK));
+                            ui.label(egui::RichText::new(t!("Short fade", "Kısa fade")).color(SONUK));
                             ui.add(egui::DragValue::new(&mut d.kes_fade).speed(0.005).range(0.0..=1.0).suffix(" sn"));
                         });
                     });
                     ui.end_row();
                 }
-                ui.label("Dosya");
+                ui.label(t!("File", "Dosya"));
                 ui.horizontal(|ui| {
                     ui.add_sized(vec2(250.0, 24.0), egui::TextEdit::singleline(&mut d.disa_yol));
                     if ui.button("…").clicked() {
@@ -1260,10 +1261,10 @@ fn pencereler(d: &mut SesDurumu, ctx: &egui::Context) {
                 ui.end_row();
             }
             Pencere::Konusma => {
-                ui.label("Eşik");
+                ui.label(t!("Threshold", "Eşik"));
                 ui.add(egui::Slider::new(&mut d.konusma_esik_db, -60.0..=-15.0).suffix(" dBFS"));
                 ui.end_row();
-                ui.label("En kısa boşluk");
+                ui.label(t!("Shortest gap", "En kısa boşluk"));
                 ui.add(egui::Slider::new(&mut d.konusma_min_sessiz, 0.05..=2.0).suffix(" sn"));
                 ui.end_row();
             }
@@ -1271,14 +1272,14 @@ fn pencereler(d: &mut SesDurumu, ctx: &egui::Context) {
         ui.add_space(18.0);
         ui.horizontal(|ui| {
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                let ana = egui::Button::new(egui::RichText::new(if pencere == Pencere::DisaAktar { "Dışa aktar" } else { "Uygula" }).color(Color32::WHITE).font(tema::kalin(13.0)))
+                let ana = egui::Button::new(egui::RichText::new(if pencere == Pencere::DisaAktar { t!("Export", "Dışa aktar") } else { t!("Apply", "Uygula") }).color(Color32::WHITE).font(tema::kalin(13.0)))
                     .fill(MOR)
                     .min_size(vec2(110.0, 32.0))
                     .corner_radius(8);
                 if ui.add(ana).clicked() {
                     uygula = true;
                 }
-                if ui.add(egui::Button::new("İptal").min_size(vec2(80.0, 32.0)).corner_radius(8)).clicked() {
+                if ui.add(egui::Button::new(t!("Cancel", "İptal")).min_size(vec2(80.0, 32.0)).corner_radius(8)).clicked() {
                     kapat = true;
                 }
             });
@@ -1307,7 +1308,7 @@ fn pencere_uygula(d: &mut SesDurumu, pencere: Pencere, ctx: &egui::Context) {
                 let n = b.kare_sayisi();
                 b.fade_kare(0, n, tur, egri)
             };
-            crate::panel::sonuc_yaz(d, sonuc, "fade uygulandı");
+            crate::panel::sonuc_yaz(d, sonuc, t!("fade applied", "fade uygulandı"));
         }
         Pencere::Kazanc => {
             let db = d.kazanc_db as f32;
@@ -1318,30 +1319,30 @@ fn pencere_uygula(d: &mut SesDurumu, pencere: Pencere, ctx: &egui::Context) {
                 let n = b.kare_sayisi();
                 b.kazanc_kare(0, n, db)
             };
-            crate::panel::sonuc_yaz(d, sonuc, &format!("kazanç {db:+.1} dB"));
+            crate::panel::sonuc_yaz(d, sonuc, &tf!("gain {db:+.1} dB", "kazanç {db:+.1} dB"));
         }
         Pencere::Normallestir => {
             if let Some(b) = d.belge.clone() {
                 let hedef = d.lufs_hedef;
-                d.is_baslat(IsGirdi::Normallestir { belge: b, hedef }, "normalleştiriliyor", ctx);
+                d.is_baslat(IsGirdi::Normallestir { belge: b, hedef }, t!("normalizing", "normalleştiriliyor"), ctx);
             }
         }
         Pencere::Suzgec(s) => {
             if let Some(b) = d.belge.clone() {
                 let af = d.efekt.af(s);
-                d.is_baslat(IsGirdi::Suzgec { belge: b, af, ad: s.ad().to_lowercase() }, &format!("{} uygulanıyor", s.ad().to_lowercase()), ctx);
+                d.is_baslat(IsGirdi::Suzgec { belge: b, af, ad: s.ad().to_lowercase() }, &t!("applying {}", "{} uygulanıyor", s.ad().to_lowercase()), ctx);
             }
         }
         Pencere::Sinirla => {
             if let Some(b) = d.belge.clone() {
                 let esik = d.tepe_esik_db as f32;
-                d.is_baslat(IsGirdi::Sinirla { belge: b, esik_db: esik }, "tepe sınırlanıyor", ctx);
+                d.is_baslat(IsGirdi::Sinirla { belge: b, esik_db: esik }, t!("limiting peaks", "tepe sınırlanıyor"), ctx);
             }
         }
         Pencere::Hiz => {
             if let Some(b) = d.belge.clone() {
                 let oran = d.hiz_oran as f32;
-                d.is_baslat(IsGirdi::Hiz { belge: b, oran }, "hız değiştiriliyor", ctx);
+                d.is_baslat(IsGirdi::Hiz { belge: b, oran }, t!("changing speed", "hız değiştiriliyor"), ctx);
             }
         }
         Pencere::Sessizlik => {
@@ -1367,12 +1368,12 @@ fn pencere_uygula(d: &mut SesDurumu, pencere: Pencere, ctx: &egui::Context) {
             }
             let ornek_hz = d.ornek_hz_metin.trim().parse::<u32>().ok();
             let ayar = DisaAktarAyar { cikti: PathBuf::from(&d.disa_yol), bicim: d.bicim, kalite: d.kalite, ornek_hz, kanal: d.kanal };
-            d.is_baslat(IsGirdi::DisaAktar { belge, ayar }, "dışa aktarılıyor", ctx);
+            d.is_baslat(IsGirdi::DisaAktar { belge, ayar }, t!("exporting", "dışa aktarılıyor"), ctx);
         }
         Pencere::Konusma => {
             if let Some(kaynak) = d.belge.as_ref().and_then(|b| b.kaynak.clone()) {
                 let ayar = AlgilamaAyar { esik_db: d.konusma_esik_db, min_sessiz_sn: d.konusma_min_sessiz, min_konusma_sn: 0.1 };
-                d.is_baslat(IsGirdi::Konusma { kaynak, ayar }, "konuşma bölgeleri taranıyor", ctx);
+                d.is_baslat(IsGirdi::Konusma { kaynak, ayar }, t!("scanning for speech regions", "konuşma bölgeleri taranıyor"), ctx);
             }
         }
     }

@@ -1,6 +1,7 @@
 //! Sağlayıcılar (Claude, Codex, DeepSeek/OpenCode): kurulu CLI'yi bulma, sürümünü okuma,
 //! komutun programını/argümanlarını kurma. Alt süreci başlatmak `oturum` işidir.
 
+use raven_dil::t;
 use anyhow::{Result, anyhow};
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
@@ -66,7 +67,7 @@ impl Saglayici {
     pub fn model_yazi(self, model: &str) -> String {
         let m = model.trim();
         if m.is_empty() {
-            format!("{} (varsayılan)", self.ad())
+            t!("{} (default)", "{} (varsayılan)", self.ad())
         } else {
             m.to_string()
         }
@@ -129,7 +130,7 @@ pub fn komut_temeli(s: Saglayici) -> Result<KomutTemeli> {
             if let Some(p) = bul_path("claude.cmd") {
                 return Ok(cmd_ile(&p));
             }
-            Err(anyhow!("claude.exe bulunamadı (PATH'te yok)"))
+            Err(anyhow!(t!("claude.exe not found (not on PATH)", "claude.exe bulunamadı (PATH'te yok)")))
         }
         Saglayici::Codex => {
             // .cmd sarmalayıcısı tırnak sorunu çıkarır: doğrudan node ile JS giriş noktası.
@@ -144,7 +145,7 @@ pub fn komut_temeli(s: Saglayici) -> Result<KomutTemeli> {
             if let Some(p) = bul_path("codex.cmd") {
                 return Ok(cmd_ile(&p));
             }
-            Err(anyhow!("codex bulunamadı (npm ile kurulu @openai/codex yok ve PATH'te codex.exe yok)"))
+            Err(anyhow!(t!("codex not found (@openai/codex is not installed with npm and codex.exe is not on PATH)", "codex bulunamadı (npm ile kurulu @openai/codex yok ve PATH'te codex.exe yok)")))
         }
         Saglayici::DeepSeek => {
             if let Some(p) = npm_giris("opencode-ai/bin/opencode.exe") {
@@ -156,7 +157,7 @@ pub fn komut_temeli(s: Saglayici) -> Result<KomutTemeli> {
             if let Some(p) = bul_path("opencode.cmd") {
                 return Ok(cmd_ile(&p));
             }
-            Err(anyhow!("opencode bulunamadı (PATH'te yok)"))
+            Err(anyhow!(t!("opencode not found (not on PATH)", "opencode bulunamadı (PATH'te yok)")))
         }
     }
 }
@@ -256,9 +257,9 @@ pub fn komut_deneme(s: Saglayici, args: &[String]) -> Result<Command> {
 pub fn aciklama(s: Saglayici) -> String {
     let k = kurulum(s);
     if !k.kurulu {
-        format!("{}: kurulu değil", s.ad())
+        t!("{}: not installed", "{}: kurulu değil", s.ad())
     } else {
-        format!("{}: {}", s.ad(), k.surum.unwrap_or_else(|| "sürüm bilinmiyor".into()))
+        format!("{}: {}", s.ad(), k.surum.unwrap_or_else(|| t!("version unknown", "sürüm bilinmiyor").into()))
     }
 }
 

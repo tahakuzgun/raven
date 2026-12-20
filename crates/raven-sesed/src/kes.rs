@@ -1,6 +1,7 @@
 //! Spiker kesiti çıkarma: dosyadan (video olabilir) a-b saniye aralığını çözer, istenirse baş/son
 //! sessizliği kırpar, kısa fade ekler ve WAV yazar.
 
+use raven_dil::t;
 use crate::HIZ;
 use crate::duzen::Egri;
 use crate::ffmpeg;
@@ -63,21 +64,21 @@ pub fn kenar_fade(ornekler: &mut [f32], fade_kare: usize) {
 /// Aralığı çözer, kırpar, fade ekler; sonucu ve ölçüleri döner.
 pub fn kes_ornekleri(kaynak: &Path, ayar: &KesAyar) -> Result<(Vec<f32>, KesSonuc)> {
     if !ayar.bas.is_finite() || !ayar.son.is_finite() {
-        bail!("başlangıç ve bitiş sayı olmalı");
+        bail!(t!("start and end must be numbers", "başlangıç ve bitiş sayı olmalı"));
     }
     if ayar.bas < 0.0 {
-        bail!("başlangıç negatif olamaz: {}", ayar.bas);
+        bail!(t!("start cannot be negative: {}", "başlangıç negatif olamaz: {}", ayar.bas));
     }
     if ayar.son <= ayar.bas {
-        bail!("bitiş başlangıçtan büyük olmalı: {} - {}", ayar.bas, ayar.son);
+        bail!(t!("end must be after the start: {} - {}", "bitiş başlangıçtan büyük olmalı: {} - {}", ayar.bas, ayar.son));
     }
     if ayar.fade_sn < 0.0 || !ayar.fade_sn.is_finite() {
-        bail!("fade süresi negatif olamaz: {}", ayar.fade_sn);
+        bail!(t!("fade duration cannot be negative: {}", "fade süresi negatif olamaz: {}", ayar.fade_sn));
     }
-    let ham = raven_ses::aralik_oku(kaynak, ayar.bas, ayar.son - ayar.bas).with_context(|| format!("{} aralığı alınamadı", kaynak.display()))?;
+    let ham = raven_ses::aralik_oku(kaynak, ayar.bas, ayar.son - ayar.bas).with_context(|| t!("could not get the {} range", "{} aralığı alınamadı", kaynak.display()))?;
     let ham_sure = (ham.len() / 2) as f64 / HIZ as f64;
     if ham_sure <= 0.0 {
-        bail!("aralık boş: {} - {}", ayar.bas, ayar.son);
+        bail!(t!("empty range: {} - {}", "aralık boş: {} - {}", ayar.bas, ayar.son));
     }
     let (bas_kare, bit_kare) = if ayar.sessizlik_kirp {
         match spiker::sessizlik_kirp_sinirlari(&ham, ayar.esik_db) {

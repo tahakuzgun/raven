@@ -1,6 +1,7 @@
 //! İndirme ayarları ve yt-dlp komut satırı kurma. Biçim seçimi burada; komut satırı ve
 //! panel aynı kuralları kullanır.
 
+use raven_dil::{t, tf};
 use crate::ad::{self, AdBilgisi};
 use crate::ilerleme;
 use anyhow::{Result, bail};
@@ -18,10 +19,10 @@ pub enum Tur {
 impl Tur {
     pub fn ad(self) -> &'static str {
         match self {
-            Tur::Mp4 => "MP4 (video)",
-            Tur::Mp3 => "MP3 (ses)",
-            Tur::M4a => "M4A (ses)",
-            Tur::Wav => "WAV (ses)",
+            Tur::Mp4 => t!("MP4 (video)", "MP4 (video)"),
+            Tur::Mp3 => t!("MP3 (audio)", "MP3 (ses)"),
+            Tur::M4a => t!("M4A (audio)", "M4A (ses)"),
+            Tur::Wav => t!("WAV (audio)", "WAV (ses)"),
         }
     }
 }
@@ -34,7 +35,7 @@ impl FromStr for Tur {
             "mp3" => Ok(Tur::Mp3),
             "m4a" => Ok(Tur::M4a),
             "wav" => Ok(Tur::Wav),
-            x => bail!("bilinmeyen biçim: {x} (mp4, mp3, m4a, wav)"),
+            x => bail!(tf!("unknown format: {x} (mp4, mp3, m4a, wav)", "bilinmeyen biçim: {x} (mp4, mp3, m4a, wav)")),
         }
     }
 }
@@ -58,7 +59,7 @@ impl Cozunurluk {
     }
     pub fn ad(self) -> &'static str {
         match self {
-            Cozunurluk::EnIyi => "En iyi",
+            Cozunurluk::EnIyi => t!("Best", "En iyi"),
             Cozunurluk::P1080 => "1080p",
             Cozunurluk::P720 => "720p",
             Cozunurluk::P480 => "480p",
@@ -77,7 +78,7 @@ impl FromStr for Cozunurluk {
             "1080" | "1080p" => Ok(Cozunurluk::P1080),
             "720" | "720p" => Ok(Cozunurluk::P720),
             "480" | "480p" => Ok(Cozunurluk::P480),
-            x => bail!("çözünürlük en, 1080, 720 ya da 480 olmalı: {x}"),
+            x => bail!(tf!("resolution must be best, 1080, 720 or 480: {x}", "çözünürlük en, 1080, 720 ya da 480 olmalı: {x}")),
         }
     }
 }
@@ -123,7 +124,7 @@ impl FromStr for Mp3Kalite {
             "128" => Ok(Mp3Kalite::K128),
             "192" => Ok(Mp3Kalite::K192),
             "320" => Ok(Mp3Kalite::K320),
-            x => bail!("MP3 kalitesi 128, 192 ya da 320 olmalı: {x}"),
+            x => bail!(tf!("MP3 quality must be 128, 192 or 320: {x}", "MP3 kalitesi 128, 192 ya da 320 olmalı: {x}")),
         }
     }
 }

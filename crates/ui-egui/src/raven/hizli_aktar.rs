@@ -100,7 +100,7 @@ fn raven_exe() -> PathBuf {
 /// H.264 CRF 17 (Raven – En net).
 pub fn baslat(app: &mut FilmcraftApp, sahne: &Path, bas: f64, son: f64, cikti: &Path, hevc: bool) -> Result<(), String> {
     if app.raven.hizli_is.is_some() {
-        return Err("Raven motoru zaten dışa aktarıyor".into());
+        return Err(tl!("The Raven engine is already exporting").into());
     }
     let mut k = Command::new(raven_exe());
     k.arg("aktar").arg(sahne).args(["--bas", &format!("{bas:.3}"), "--son", &format!("{son:.3}")]).arg("--cikti").arg(cikti);
@@ -114,7 +114,7 @@ pub fn baslat(app: &mut FilmcraftApp, sahne: &Path, bas: f64, son: f64, cikti: &
         // Pencere açmadan, düşük öncelikte (bilgisayar kullanılabilir kalsın).
         k.creation_flags(0x0800_0000 | 0x0000_4000);
     }
-    let cocuk = k.spawn().map_err(|e| format!("Raven motoru başlatılamadı: {e}"))?;
+    let cocuk = k.spawn().map_err(|e| tlf!("Could not start the Raven engine: {e}", e))?;
     app.raven.hizli_is = Some(HizliIs { cocuk, cikti: cikti.to_path_buf(), baslangic: std::time::Instant::now() });
     Ok(())
 }
@@ -126,7 +126,7 @@ pub fn denetle(app: &mut FilmcraftApp, ctx: &egui::Context) {
         Ok(None) => {
             let sn = is.baslangic.elapsed().as_secs();
             let ad = is.cikti.file_name().map(|a| a.to_string_lossy().into_owned()).unwrap_or_default();
-            app.ui.status = format!("Raven motoruyla dışa aktarılıyor: {ad} ({sn} sn)");
+            app.ui.status = tlf!("Exporting with the Raven engine: {ad} ({sn} s)", ad, sn);
             ctx.request_repaint_after(std::time::Duration::from_millis(500));
         }
         Ok(Some(durum)) => {
@@ -134,8 +134,8 @@ pub fn denetle(app: &mut FilmcraftApp, ctx: &egui::Context) {
             let cikti = is.cikti.clone();
             app.raven.hizli_is = None;
             app.ui.status = match std::fs::metadata(&cikti) {
-                Ok(m) if durum.success() => format!("Dışa aktarıldı: {} ({:.0} MB, {sn:.0} sn)", cikti.display(), m.len() as f64 / 1e6),
-                _ => format!("Raven motoru dışa aktaramadı (çıkış {durum}): {}", cikti.display()),
+                Ok(m) if durum.success() => tlf!("Exported: {file} ({mb} MB, {sn} s)", file = cikti.display(), mb = format!("{:.0}", m.len() as f64 / 1e6), sn = format!("{:.0}", sn)),
+                _ => tlf!("The Raven engine could not export (exit code {durum}): {file}", durum, file = cikti.display()),
             };
         }
         Err(e) => {
@@ -163,7 +163,7 @@ pub fn dene(app: &mut FilmcraftApp, hazir_ayar: &str, cikti: &str, aralik: Optio
     }
     match baslat(app, &sahne, bas, son.min(sure), &cikti, hevc) {
         Ok(()) => {
-            app.ui.status = format!("Raven motoruyla dışa aktarılıyor: {}", cikti.display());
+            app.ui.status = tlf!("Exporting with the Raven engine: {file}", file = cikti.display());
             true
         }
         Err(e) => {

@@ -2,8 +2,9 @@
 
 Bu dosya, Raven'ı kullanan ajanlar (Claude, DeepSeek, Codex) için. Raven iki parçadan oluşuyor:
 
-- **Pencere** (`Raven.exe`, FilmCraft tabanlı): video editörü (zaman çizelgesi, keyframe, efekt, geçiş, renk), üstte sekmeler
-  (Video, Ses, İndirici, Görsel, Disk, Altyazı), sağda yapay zekâ paneli.
+- **Pencere** (`RavenStudio.exe`, FilmCraft tabanlı): başlık çubuğunda sekmeler (Library, Video, Audio, Downloader, Images,
+  Disk), sağda yapay zekâ paneli. Video sekmesi video editörü (zaman çizelgesi, keyframe, efekt, geçiş, renk). Arayüz İngilizce,
+  Türkçe ikinci dil; Windows diline göre seçilir.
 - **Komut satırı** (`raven.exe`): maç videosu sahneleri, denetim, indirme, görsel ve ses araçları. Resme bakmadan çalışmak için.
 
 Kural: önce yazılı araçlar, en sonda tek bakış. Kareye bakmak pahalı; denetim çıktısı ucuz.

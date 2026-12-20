@@ -1,6 +1,7 @@
 //! yt-dlp'yi çalıştırır: bilgi alır, tek videoyu (ve istenirse oynatma listesini) indirir,
 //! ilerleme satırlarını ve son dosya yolunu olay olarak dışarı verir.
 
+use raven_dil::{t, tf};
 use crate::ad::AdBilgisi;
 use crate::ayar::{self, IndirmeAyar};
 use crate::bilgi::{self, VideoBilgi};
@@ -40,18 +41,18 @@ pub enum Olay {
 pub fn ytdlp_guncelle() -> Result<String> {
     let yol = std::env::var_os("PATH")
         .and_then(|p| std::env::split_paths(&p).map(|d| d.join("yt-dlp.exe")).find(|p| p.is_file()))
-        .ok_or_else(|| anyhow!("yt-dlp bulunamadı (PATH'te yok)"))?;
+        .ok_or_else(|| anyhow!(t!("yt-dlp not found (not on PATH)", "yt-dlp bulunamadı (PATH'te yok)")))?;
     let python = yol.parent().filter(|d| d.file_name().is_some_and(|n| n.eq_ignore_ascii_case("Scripts"))).and_then(|d| d.parent()).map(|d| d.join("python.exe")).filter(|p| p.is_file());
     let cikti = match python {
         Some(py) => pencresiz(Command::new(py)).args(["-m", "pip", "install", "-U", "--quiet", "yt-dlp[default]"]).output(),
         None => pencresiz(Command::new(&yol)).arg("-U").output(),
     }
-    .context("güncelleme başlatılamadı")?;
+    .context(t!("could not start the update", "güncelleme başlatılamadı"))?;
     if !cikti.status.success() {
-        bail!("güncelleme başarısız: {}", String::from_utf8_lossy(&cikti.stderr).lines().last().unwrap_or(""));
+        bail!(t!("update failed: {}", "güncelleme başarısız: {}", String::from_utf8_lossy(&cikti.stderr).lines().last().unwrap_or("")));
     }
     let surum = pencresiz(Command::new(&yol)).arg("--version").output().ok().map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string()).unwrap_or_default();
-    Ok(format!("yt-dlp güncel: {surum}"))
+    Ok(tf!("yt-dlp is up to date: {surum}", "yt-dlp güncel: {surum}"))
 }
 
 /// Günde en fazla bir kez, arka planda yt-dlp'yi günceller (YouTube sık değiştiği için eski sürüm 403 alır).
@@ -74,7 +75,7 @@ pub fn bilgi_al(url: &str) -> Result<VideoBilgi> {
         .args(["--ignore-config", "-J", "--flat-playlist", "--no-warnings", "--no-color", "--skip-download"])
         .arg(url)
         .output()
-        .context("yt-dlp çalıştırılamadı: kurulu ve PATH'te olduğundan emin ol")?;
+        .context(t!("could not run yt-dlp: make sure it is installed and on PATH", "yt-dlp çalıştırılamadı: kurulu ve PATH'te olduğundan emin ol"))?;
     if !c.status.success() {
         let e = String::from_utf8_lossy(&c.stderr);
         bail!("{}", hata::cevir(&e));
@@ -92,7 +93,7 @@ pub fn indir(ayar: &IndirmeAyar, iptal: &AtomicBool, olay: &mut dyn FnMut(Olay))
     let bilgi = bilgi_al(&ayar.url)?;
     if ayar.oynatma_listesi && bilgi.oynatma_listesi_mi {
         if bilgi.oynatma_listesi.is_empty() {
-            bail!("oynatma listesi boş");
+            bail!(t!("playlist is empty", "oynatma listesi boş"));
         }
         let mut hepsi = Vec::new();
         for oge in &bilgi.oynatma_listesi {
@@ -132,7 +133,7 @@ fn tek_indir(ayar: &IndirmeAyar, bilgi: Option<&VideoBilgi>, iptal: &AtomicBool,
     };
     olay(Olay::Baslik(if bilgi.baslik.is_empty() { bilgi.id.clone() } else { bilgi.baslik.clone() }));
     std::fs::create_dir_all(&ayar.hedef_klasor)
-        .with_context(|| format!("hedef klasör açılamadı: {}", ayar.hedef_klasor.display()))?;
+        .with_context(|| t!("could not open target folder: {}", "hedef klasör açılamadı: {}", ayar.hedef_klasor.display()))?;
     let adbilgi = AdBilgisi::from(bilgi);
     let args = ayar::argumanlar(ayar, &adbilgi);
     let mut child = pencresiz(Command::new("yt-dlp"))
@@ -140,10 +141,10 @@ fn tek_indir(ayar: &IndirmeAyar, bilgi: Option<&VideoBilgi>, iptal: &AtomicBool,
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .spawn()
-        .context("yt-dlp başlatılamadı: kurulu ve PATH'te olduğundan emin ol")?;
+        .context(t!("could not start yt-dlp: make sure it is installed and on PATH", "yt-dlp başlatılamadı: kurulu ve PATH'te olduğundan emin ol"))?;
     let pid = child.id();
     let (tx, rx) = channel::<String>();
-    let cikti = child.stdout.take().context("yt-dlp çıktı borusu açılamadı")?;
+    let cikti = child.stdout.take().context(t!("could not open the yt-dlp output pipe", "yt-dlp çıktı borusu açılamadı"))?;
     std::thread::spawn(move || {
         for satir in BufReader::new(cikti).lines().map_while(std::result::Result::ok) {
             if tx.send(satir).is_err() {
@@ -151,7 +152,7 @@ fn tek_indir(ayar: &IndirmeAyar, bilgi: Option<&VideoBilgi>, iptal: &AtomicBool,
             }
         }
     });
-    let mut hata_boru = child.stderr.take().context("yt-dlp hata borusu açılamadı")?;
+    let mut hata_boru = child.stderr.take().context(t!("could not open the yt-dlp error pipe", "yt-dlp hata borusu açılamadı"))?;
     let hata_thread = std::thread::spawn(move || {
         let mut s = String::new();
         let _ = hata_boru.read_to_string(&mut s);
@@ -189,7 +190,7 @@ fn tek_indir(ayar: &IndirmeAyar, bilgi: Option<&VideoBilgi>, iptal: &AtomicBool,
     if !durum.success() {
         // Bazı hatalar yalnızca çıktıya düşer; ham çıktı da yedeğe katılır.
         if hata_metni.trim().is_empty() {
-            bail!("İndirme başarısız: yt-dlp hata verdi (çıkış kodu {:?})", durum.code());
+            bail!(t!("Download failed: yt-dlp reported an error (exit code {:?})", "İndirme başarısız: yt-dlp hata verdi (çıkış kodu {:?})", durum.code()));
         }
         bail!("{}", hata::cevir(&hata_metni));
     }

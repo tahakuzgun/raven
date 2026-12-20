@@ -254,11 +254,13 @@ impl Canli {
 
 /// "9 Ara 2026" (Türkiye saati); bugünse "Bugün 07:05".
 pub(super) fn tarih(t: SystemTime) -> String {
-    const AYLAR: [&str; 12] = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"];
+    fn aylar() -> [&'static str; 12] {
+        [tl!("Jan"), tl!("Feb"), tl!("Mar"), tl!("Apr"), tl!("May"), tl!("Jun"), tl!("Jul"), tl!("Aug"), tl!("Sep"), tl!("Oct"), tl!("Nov"), tl!("Dec")]
+    }
     let sn = t.duration_since(UNIX_EPOCH).map_or(0, |d| d.as_secs() as i64) + 3 * 3600;
     let simdi = SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_secs() as i64) + 3 * 3600;
     if sn.div_euclid(86400) == simdi.div_euclid(86400) {
-        return format!("Bugün {:02}:{:02}", sn.rem_euclid(86400) / 3600, sn.rem_euclid(3600) / 60);
+        return tlf!("Today {time}", time = format!("{:02}:{:02}", sn.rem_euclid(86400) / 3600, sn.rem_euclid(3600) / 60));
     }
     // Gün sayısından takvim tarihi.
     let z = sn.div_euclid(86400) + 719_468;
@@ -270,7 +272,7 @@ pub(super) fn tarih(t: SystemTime) -> String {
     let gun = gy - (153 * ay5 + 2) / 5 + 1;
     let ay = if ay5 < 10 { ay5 + 3 } else { ay5 - 9 };
     let yil = yc + cag * 400 + i64::from(ay <= 2);
-    format!("{gun} {} {yil}", AYLAR[(ay - 1).clamp(0, 11) as usize])
+    format!("{gun} {} {yil}", aylar()[(ay - 1).clamp(0, 11) as usize])
 }
 
 fn sure_yazi(t: f64) -> String {
@@ -318,7 +320,9 @@ fn dugme_pasif(ui: &Ui, p: &egui::Painter, id: egui::Id, r: Rect, isaret: Option
 }
 
 /// Projenin kendi MP4'ü yokken İzle'nin söylediği.
-const MP4_YOK: &str = "Bu projenin MP4'ü yok. Önce Düzenle'ye gir, dışa aktar ya da eski editörde \"MP4 al\" ile çıkar.";
+fn mp4_yok() -> &'static str {
+    tl!("This project has no MP4. Go to Edit first, then export, or extract one with \"Get MP4\" in the old editor.")
+}
 
 fn cip(ui: &Ui, p: &egui::Painter, sol_ust: egui::Pos2, yazi: &str, zemin: Color32, renk: Color32, sagdan: bool) {
     let g = p.layout_no_wrap(yazi.to_string(), kalin(ui.ctx(), 10.5), renk);
@@ -335,7 +339,7 @@ impl Kitaplik {
                 let doku = ui.ctx().load_texture("raven.kitaplik.buyuk_kapak", renkli(r.into_rgba8()), egui::TextureOptions::LINEAR);
                 self.pencere = Some(Pencere::Kapak(k.ad.clone(), doku));
             }
-            None => istekler.push(Istek::Bildir("Bu eski videonun MP4'ü ve kapağı yok.".into())),
+            None => istekler.push(Istek::Bildir(tl!("This old video has no MP4 or cover.").into())),
         }
     }
 
@@ -434,19 +438,19 @@ impl Kitaplik {
         };
         let simgeli = !(ikili && short_mu(k));
         let s = |s: Simge| simgeli.then_some(s);
-        let izle_y = izlenir.then(|| dugme(ui, &p, y.id.with("izle"), yer(), s(Simge::Oynat), "İzle", Some(CAM)));
-        let pasif_y = izle_pasif.then(|| dugme_pasif(ui, &p, y.id.with("izle"), yer(), s(Simge::Oynat), "İzle").on_hover_text(MP4_YOK));
-        let duzen_y = duzenlenir.then(|| dugme(ui, &p, y.id.with("duzen"), yer(), s(Simge::Kalem), "Düzenle", Some(MOR)));
-        let kapak_y = (!izlenir && !duzenlenir).then(|| dugme(ui, &p, y.id.with("kapak"), yer(), Some(Simge::Goz), "Kapağı gör", None));
+        let izle_y = izlenir.then(|| dugme(ui, &p, y.id.with("izle"), yer(), s(Simge::Oynat), tl!("Watch"), Some(CAM)));
+        let pasif_y = izle_pasif.then(|| dugme_pasif(ui, &p, y.id.with("izle"), yer(), s(Simge::Oynat), tl!("Watch")).on_hover_text(mp4_yok()));
+        let duzen_y = duzenlenir.then(|| dugme(ui, &p, y.id.with("duzen"), yer(), s(Simge::Kalem), tl!("Edit"), Some(MOR)));
+        let kapak_y = (!izlenir && !duzenlenir).then(|| dugme(ui, &p, y.id.with("kapak"), yer(), Some(Simge::Goz), tl!("View cover"), None));
         let klasor_y = klasorlu.then(|| {
             let yer = Rect::from_min_size(pos2(r.left() + alan.x - 38.0, ust), Vec2::splat(30.0));
-            dugme(ui, &p, y.id.with("klasor"), yer, Some(Simge::Klasor), "", None).on_hover_text("Klasörde göster")
+            dugme(ui, &p, y.id.with("klasor"), yer, Some(Simge::Klasor), "", None).on_hover_text(tl!("Show in folder"))
         });
         // Otomasyon kimlikleri: `raven.library.card.<sıra>.edit` gibi.
         let kimlik = |ek: &str| format!("raven.library.card.{sira}.{ek}");
         super::super::kabuk::erisim(ui, &y, &kimlik("open"), &k.ad, egui::accesskit::Role::Button, None);
         if let Some(d) = &duzen_y {
-            super::super::kabuk::erisim(ui, d, &kimlik("edit"), &format!("{} düzenle", k.ad), egui::accesskit::Role::Button, None);
+            super::super::kabuk::erisim(ui, d, &kimlik("edit"), &tlf!("Edit {name}", name = k.ad), egui::accesskit::Role::Button, None);
         }
         if let Some(d) = &izle_y {
             super::super::kabuk::erisim(ui, d, &kimlik("watch"), &format!("{} izle", k.ad), egui::accesskit::Role::Button, None);
@@ -463,7 +467,7 @@ impl Kitaplik {
         if tiklandi(&klasor_y) {
             goster(&izlenen);
         } else if tiklandi(&pasif_y) {
-            istekler.push(Istek::Bildir(MP4_YOK.into()));
+            istekler.push(Istek::Bildir(mp4_yok().into()));
         } else if tiklandi(&duzen_y) {
             match (&k.proje, &k.izle) {
                 (Some(_), _) => istekler.push(Istek::Duzenle(k.yol.clone())),
@@ -475,17 +479,17 @@ impl Kitaplik {
         }
         y.context_menu(|ui| {
             if k.proje.is_some() {
-                if ui.button("Yeni editörde aç").clicked() {
+                if ui.button(tl!("Open in new editor")).clicked() {
                     istekler.push(Istek::Duzenle(k.yol.clone()));
                     ui.close();
                 }
-                if ui.button("Eski editörde aç").on_hover_text("Sahne düzenleme eski Raven Video Editor'de").clicked() {
+                if ui.button(tl!("Open in old editor")).on_hover_text(tl!("Scene editing is in the old Raven Video Editor")).clicked() {
                     istekler.push(Istek::EskiEditor(k.yol.clone()));
                     ui.close();
                 }
                 ui.separator();
             }
-            ui.menu_button("Taşı", |ui| {
+            ui.menu_button(tl!("Move"), |ui| {
                 let kategoriler: Vec<String> = self.agac_verisi().into_keys().collect();
                 egui::ScrollArea::vertical().max_height(420.0).show(ui, |ui| {
                     for c in kategoriler {
@@ -497,13 +501,13 @@ impl Kitaplik {
                     }
                 });
             });
-            if ui.button("Listeden gizle").clicked() {
+            if ui.button(tl!("Hide from list")).clicked() {
                 let r = kutuphane::gizle(&k.anahtar, true);
                 self.uygula(ui.ctx(), r, istekler);
-                istekler.push(Istek::Bildir("Gizlendi. Geri getirmek istersen yapay zekâya söyle.".into()));
+                istekler.push(Istek::Bildir(tl!("Hidden. To bring it back, tell the AI.").into()));
                 ui.close();
             }
-            if ui.button("Klasörde göster").clicked() {
+            if ui.button(tl!("Show in folder")).clicked() {
                 goster(&k.yol);
                 ui.close();
             }
@@ -514,7 +518,7 @@ impl Kitaplik {
 /// MP4'ü sistemin varsayılan oynatıcısında açar.
 fn izle(yol: &Path, ad: &str, istekler: &mut Vec<Istek>) {
     match std::process::Command::new("explorer").arg(yol).spawn() {
-        Ok(_) => istekler.push(Istek::Bildir(format!("{ad} açılıyor"))),
-        Err(e) => istekler.push(Istek::Bildir(format!("{ad} açılamadı: {e}"))),
+        Ok(_) => istekler.push(Istek::Bildir(tlf!("Opening {ad}", ad))),
+        Err(e) => istekler.push(Istek::Bildir(tlf!("Could not open {ad}: {e}", ad, e))),
     }
 }

@@ -328,7 +328,7 @@ impl Kitaplik {
 
     /// "Shorts" ve "Yatay" satırları: bir kategorinin (ya da hepsinin) iki video türü.
     fn tur_satirlari(&mut self, ui: &mut Ui, derinlik: usize, secim: &Secim, sayilar: (usize, usize), birakilan: &mut Option<(String, String)>) {
-        for (short, ad, n) in [(true, "Shorts", sayilar.0), (false, "Yatay", sayilar.1)] {
+        for (short, ad, n) in [(true, "Shorts", sayilar.0), (false, tl!("Landscape"), sayilar.1)] {
             if n == 0 {
                 continue;
             }
@@ -353,8 +353,8 @@ impl Kitaplik {
         let shortlar = self.liste.iter().filter(|k| !k.gizli && short_mu(k)).count();
         let mut birakilan: Option<(String, String)> = None;
         let sirali = self.sirali(&veri);
-        let y = satir(ui, 0, None, None, "Hepsi", gorunen, self.secim == Secim::Hepsi && self.dikey.is_none());
-        super::kabuk::erisim(ui, &y, "raven.library.all", "Hepsi", egui::accesskit::Role::TreeItem, Some(self.secim == Secim::Hepsi));
+        let y = satir(ui, 0, None, None, tl!("All"), gorunen, self.secim == Secim::Hepsi && self.dikey.is_none());
+        super::kabuk::erisim(ui, &y, "raven.library.all", tl!("All"), egui::accesskit::Role::TreeItem, Some(self.secim == Secim::Hepsi));
         if y.clicked() {
             self.secim = Secim::Hepsi;
             self.dikey = None;
@@ -362,9 +362,9 @@ impl Kitaplik {
         self.tur_satirlari(ui, 1, &Secim::Hepsi, (shortlar, gorunen - shortlar), &mut birakilan);
         ui.add_space(6.0);
         ui.horizontal(|ui| {
-            ui.add(egui::Label::new(egui::RichText::new("KANALLAR").font(kalin(ui.ctx(), 12.0)).color(SONUK)).selectable(false));
+            ui.add(egui::Label::new(egui::RichText::new(tl!("CHANNELS")).font(kalin(ui.ctx(), 12.0)).color(SONUK)).selectable(false));
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                if simge_dugme(ui, kart::Simge::Arti).on_hover_text("Yeni kanal ya da kategori").clicked() {
+                if simge_dugme(ui, kart::Simge::Arti).on_hover_text(tl!("New channel or category")).clicked() {
                     self.pencere = Some(Pencere::YeniKategori(String::new(), String::new(), true));
                 }
             });
@@ -409,15 +409,15 @@ impl Kitaplik {
                     birakilan = Some(((*a).clone(), yol.clone()));
                 }
                 y.context_menu(|ui| {
-                    if ui.button("Alt kategori ekle").clicked() {
+                    if ui.button(tl!("Add subcategory")).clicked() {
                         self.pencere = Some(Pencere::YeniKategori(yol.clone(), String::new(), true));
                         ui.close();
                     }
-                    if ui.button("Yeniden adlandır").clicked() {
+                    if ui.button(tl!("Rename")).clicked() {
                         self.pencere = Some(Pencere::Adlandir(yol.clone(), yol.clone(), true));
                         ui.close();
                     }
-                    if ui.button("Kategoriyi kaldır").clicked() {
+                    if ui.button(tl!("Remove category")).clicked() {
                         self.pencere = Some(Pencere::SilOnay(yol.clone()));
                         ui.close();
                     }
@@ -438,21 +438,21 @@ impl Kitaplik {
 
     fn ust_satir(&mut self, ui: &mut Ui) {
         ui.horizontal(|ui| {
-            let ara = ui.add(egui::TextEdit::singleline(&mut self.arama).hint_text("Ara").desired_width(300.0).margin(vec2(10.0, 7.0)));
-            super::kabuk::erisim(ui, &ara, "raven.library.search", "Ara", egui::accesskit::Role::SearchInput, None);
+            let ara = ui.add(egui::TextEdit::singleline(&mut self.arama).hint_text(tl!("Search")).desired_width(300.0).margin(vec2(10.0, 7.0)));
+            super::kabuk::erisim(ui, &ara, "raven.library.search", tl!("Search"), egui::accesskit::Role::SearchInput, None);
             ui.add_space(8.0);
             if self.taraniyor {
                 ui.spinner();
-                ui.label(egui::RichText::new("taranıyor").color(SONUK).size(12.0));
+                ui.label(egui::RichText::new(tl!("scanning")).color(SONUK).size(12.0));
             }
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                let yenile = ui.button("Yenile");
-                super::kabuk::erisim(ui, &yenile, "raven.library.refresh", "Yenile", egui::accesskit::Role::Button, None);
+                let yenile = ui.button(tl!("Refresh"));
+                super::kabuk::erisim(ui, &yenile, "raven.library.refresh", tl!("Refresh"), egui::accesskit::Role::Button, None);
                 if yenile.clicked() {
                     self.canli.hepsini_unut();
                     self.yenile(ui.ctx());
                 }
-                let yeni = egui::RichText::new("+ Yeni proje").font(kalin(ui.ctx(), 13.0)).color(CAM);
+                let yeni = egui::RichText::new(tl!("+ New project")).font(kalin(ui.ctx(), 13.0)).color(CAM);
                 ui.menu_button(yeni, |ui| {
                     for (sablon, ad, aciklama) in Sablon::HEPSI {
                         if ui.button(ad).on_hover_text(aciklama).clicked() {
@@ -481,7 +481,7 @@ impl Kitaplik {
             .collect();
         if secilen.is_empty() {
             ui.add_space(30.0);
-            let metin = if self.taraniyor { "Videolar taranıyor…" } else { "Burada henüz bir şey yok. Kartları soldaki bir kategorinin üstüne sürükleyebilirsin." };
+            let metin = if self.taraniyor { tl!("Scanning videos…") } else { tl!("Nothing here yet. Drag cards onto a category on the left.") };
             ui.label(egui::RichText::new(metin).color(SONUK));
             return;
         }
@@ -513,7 +513,7 @@ impl Kitaplik {
                     continue;
                 }
                 ui.add_space(6.0);
-                let tur = egui::RichText::new(format!("{}  {}", if short { "Shorts" } else { "Yatay" }, grup.len()))
+                let tur = egui::RichText::new(format!("{}  {}", if short { "Shorts" } else { tl!("Landscape") }, grup.len()))
                     .color(if short { KEHRIBAR } else { CAM })
                     .font(kalin(ui.ctx(), 12.0));
                 ui.label(tur);
@@ -557,10 +557,10 @@ impl Kitaplik {
                     ui.add_space(6.0);
                     ui.vertical_centered(|ui| ui.add(egui::Image::new((doku.id(), boy * k)).corner_radius(8)));
                     ui.add_space(6.0);
-                    ui.label(egui::RichText::new(format!("Bu eski videonun MP4'ü yok. İstersen yapay zekâya \"{ad} MP4'ünü çıkar\" de.")).color(SONUK));
+                    ui.label(egui::RichText::new(tlf!("This old video has no MP4. If you like, ask the AI to \"Extract {ad} MP4\".", ad)).color(SONUK));
                 }
                 Pencere::YeniProje(sablon, ad, odak) => {
-                    if giris(ui, "Yeni proje", "Proje adı", ad, odak, "Oluştur") {
+                    if giris(ui, tl!("New project"), tl!("Project name"), ad, odak, tl!("Create")) {
                         match kutuphane::yeni(ad, *sablon) {
                             Ok(p) => {
                                 // Seçili kategori varsa proje oraya gider.
@@ -576,8 +576,8 @@ impl Kitaplik {
                     }
                 }
                 Pencere::YeniKategori(ust, ad, odak) => {
-                    let baslik = if ust.is_empty() { "Yeni kanal ya da kategori".to_string() } else { format!("{ust} altına") };
-                    if giris(ui, &baslik, "Örnek: Kırmızı Kartoon/Dikey", ad, odak, "Ekle") {
+                    let baslik = if ust.is_empty() { tl!("New channel or category").to_string() } else { tlf!("Under {ust}", ust) };
+                    if giris(ui, &baslik, tl!("Example: Red Cartoon/Vertical"), ad, odak, tl!("Add")) {
                         let tam = if ust.is_empty() { ad.clone() } else { format!("{ust}/{ad}") };
                         sonuc = Some(kutuphane::kategori_ekle(&tam));
                         self.acik.insert(ust.clone());
@@ -585,17 +585,17 @@ impl Kitaplik {
                     }
                 }
                 Pencere::Adlandir(eski, yeni, odak) => {
-                    if giris(ui, "Yeni ad (yolunu değiştirirsen taşınır)", "", yeni, odak, "Değiştir") {
+                    if giris(ui, tl!("New name (changing the path moves it)"), "", yeni, odak, tl!("Change")) {
                         sonuc = Some(kutuphane::kategori_adlandir(eski, yeni));
                         self.secim = Secim::Hepsi;
                         bitti = true;
                     }
                 }
                 Pencere::SilOnay(k) => {
-                    ui.label(egui::RichText::new(format!("\"{k}\" kategorisi kaldırılsın mı?")).font(kalin(ui.ctx(), 15.0)));
-                    ui.label("İçindekiler bir üst kategoriye geçer. Hiçbir dosya silinmez.");
+                    ui.label(egui::RichText::new(tlf!("Remove the category \"{k}\"?", k)).font(kalin(ui.ctx(), 15.0)));
+                    ui.label(tl!("Contents move to the parent category. No files are deleted."));
                     ui.add_space(8.0);
-                    if ana_dugme(ui, "Kaldır", HATA).clicked() {
+                    if ana_dugme(ui, tl!("Remove"), HATA).clicked() {
                         sonuc = Some(kutuphane::kategori_sil(k));
                         self.secim = Secim::Hepsi;
                         bitti = true;
@@ -683,10 +683,10 @@ pub fn ciz(app: &mut FilmcraftApp, ui: &mut Ui, r: Rect, zemin: Color32, panel: 
             }
             Istek::EskiEditor(yol) => match eski_editor() {
                 Some(exe) => match std::process::Command::new(&exe).arg(&yol).spawn() {
-                    Ok(_) => app.status(format!("{} eski editörde açılıyor", yol.file_name().map(|a| a.to_string_lossy()).unwrap_or_default())),
-                    Err(e) => app.status(format!("Eski editör açılamadı: {e}")),
+                    Ok(_) => app.status(tlf!("Opening {name} in the old editor", name = yol.file_name().map(|a| a.to_string_lossy()).unwrap_or_default())),
+                    Err(e) => app.status(tlf!("Could not open the old editor: {e}", e)),
                 },
-                None => app.status("Eski editör bulunamadı (%LOCALAPPDATA%\\Programs\\RavenStudio\\RavenVideoEditor.exe)"),
+                None => app.status(tl!("Old editor not found (%LOCALAPPDATA%\\Programs\\RavenStudio\\RavenVideoEditor.exe)")),
             },
             Istek::Bildir(m) => app.status(m),
         }
@@ -785,7 +785,7 @@ fn videoyu_ac(app: &mut FilmcraftApp, yol: &Path, ad: &str) -> Result<Value, Str
     }
     proje_hazirla(app, ad)?;
     let r = app.session.execute("file.import", json!({"paths": [yol_metni]})).map_err(|e| e.to_string())?;
-    let item = r["items"].get(0).cloned().ok_or_else(|| format!("{ad} içe aktarılamadı: {}", r["errors"]))?;
+    let item = r["items"].get(0).cloned().ok_or_else(|| tlf!("Could not import {ad}: {errors}", ad, errors = r["errors"]))?;
     let dizi = app.session.execute("file.newSequence", json!({"name": ad, "fromItem": item})).map_err(|e| e.to_string())?;
     video_sekmesine_gec(app);
     Ok(dizi)

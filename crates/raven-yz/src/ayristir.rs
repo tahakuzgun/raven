@@ -1,6 +1,7 @@
 //! Sağlayıcı akış ayrıştırıcıları. Her satır bir JSON olayıdır; bozuk ya da JSON olmayan
 //! satırlar yok sayılır. Claude `stream-json`, Codex `exec --json`, OpenCode `--format json` biçimleri.
 
+use raven_dil::{t, tf};
 use crate::olay::{AracCagrisi, AracSonucu, Bitis, Olay};
 use crate::saglayici::Saglayici;
 use serde_json::Value;
@@ -272,7 +273,7 @@ impl Ayristirici {
                         }
                         Some("tool_use") => {
                             let id = blok["id"].as_str().unwrap_or("");
-                            let ad = blok["name"].as_str().unwrap_or("araç").to_string();
+                            let ad = blok["name"].as_str().unwrap_or(t!("tool", "araç")).to_string();
                             let ozet = arac_ozeti(&blok["input"]);
                             self.arac_basladi(id, ad, ozet, o);
                         }
@@ -361,7 +362,7 @@ impl Ayristirici {
                         let mut metin = it.get("aggregated_output").or_else(|| it.get("output")).map(deger_metin).unwrap_or_default();
                         if metin.trim().is_empty() {
                             if let Some(c) = cikis {
-                                metin = format!("çıkış kodu {c}");
+                                metin = tf!("exit code {c}", "çıkış kodu {c}");
                             }
                         }
                         let hata = cikis.is_some_and(|c| c != 0) || matches!(durum, Some("failed" | "error"));
@@ -370,7 +371,7 @@ impl Ayristirici {
                     Some("mcp_tool_call") => {
                         self.codex_arac_baslat(it, o);
                         let id = it["id"].as_str();
-                        let ad = it["tool"].as_str().or_else(|| it["name"].as_str()).unwrap_or("araç").to_string();
+                        let ad = it["tool"].as_str().or_else(|| it["name"].as_str()).unwrap_or(t!("tool", "araç")).to_string();
                         let hata = !it["error"].is_null() && it["error"].as_str() != Some("");
                         let metin = if hata {
                             deger_metin(&it["error"])
@@ -421,7 +422,7 @@ impl Ayristirici {
                 self.bitti = true;
             }
             Some("error") => {
-                let mesaj = v["error"]["message"].as_str().or(v["message"].as_str()).unwrap_or("Codex hatası").to_string();
+                let mesaj = v["error"]["message"].as_str().or(v["message"].as_str()).unwrap_or(t!("Codex error", "Codex hatası")).to_string();
                 self.hata_yaz(mesaj, o);
             }
             _ => {}
@@ -433,7 +434,7 @@ impl Ayristirici {
         let (ad, ozet) = match it["type"].as_str() {
             Some("command_execution") => ("komut".to_string(), arac_ozeti(it.get("command").unwrap_or(&Value::Null))),
             Some("mcp_tool_call") => {
-                let ad = it["tool"].as_str().or_else(|| it["name"].as_str()).unwrap_or("araç").to_string();
+                let ad = it["tool"].as_str().or_else(|| it["name"].as_str()).unwrap_or(t!("tool", "araç")).to_string();
                 (ad, arac_ozeti(it.get("arguments").unwrap_or(&Value::Null)))
             }
             Some("file_change") => ("dosya".to_string(), arac_ozeti(it.get("changes").unwrap_or(&Value::Null))),
@@ -464,7 +465,7 @@ impl Ayristirici {
                 }
             }
             Some("tool_use") => {
-                let tool = part["tool"].as_str().unwrap_or("araç").to_string();
+                let tool = part["tool"].as_str().unwrap_or(t!("tool", "araç")).to_string();
                 let call = part["callID"].as_str().unwrap_or("");
                 let state = &part["state"];
                 let ozet = state["title"]
@@ -513,7 +514,7 @@ impl Ayristirici {
                 } else {
                     deger_metin(part)
                 };
-                let mesaj = if mesaj.trim().is_empty() { "DeepSeek hatası".into() } else { kisalt(&mesaj, 400) };
+                let mesaj = if mesaj.trim().is_empty() { t!("DeepSeek error", "DeepSeek hatası").into() } else { kisalt(&mesaj, 400) };
                 self.hata_yaz(mesaj, o);
             }
             _ => {}

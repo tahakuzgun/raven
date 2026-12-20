@@ -1,6 +1,7 @@
 //! Yapay zekâ oturumu: çalışma klasörü, bağlam, sağlayıcı alt süreci, canlı akış olayları,
 //! iptal, devam ettirme ve `.raven/yz/*.json` geçmişi.
 
+use raven_dil::t;
 use crate::ayristir::AkisAyristirici;
 use crate::baglam::{self, Baglam};
 use crate::olay::{Bitis, Olay};
@@ -147,7 +148,7 @@ impl Oturum {
     /// Kayıt nesnesini diske yazar.
     pub fn kaydet(&self) -> Result<PathBuf> {
         let dizin = self.klasor.join(".raven").join("yz");
-        std::fs::create_dir_all(&dizin).with_context(|| format!("geçmiş klasörü açılamadı: {}", dizin.display()))?;
+        std::fs::create_dir_all(&dizin).with_context(|| t!("could not open the history folder: {}", "geçmiş klasörü açılamadı: {}", dizin.display()))?;
         let yol = dizin.join(format!("{}.json", self.id));
         let kayit = OturumKaydi {
             id: self.id.clone(),
@@ -165,14 +166,14 @@ impl Oturum {
             olusturma_ms: self.olusturma_ms,
             guncelleme_ms: simdi_ms(),
         };
-        std::fs::write(&yol, serde_json::to_string_pretty(&kayit)?).with_context(|| format!("geçmiş yazılamadı: {}", yol.display()))?;
+        std::fs::write(&yol, serde_json::to_string_pretty(&kayit)?).with_context(|| t!("could not write history: {}", "geçmiş yazılamadı: {}", yol.display()))?;
         Ok(yol)
     }
 
     /// Geçmişten yükler; devam ettirme sağlayıcı oturum kimliğiyle çalışır.
     pub fn yukle(yol: &Path) -> Result<Self> {
-        let metin = std::fs::read_to_string(yol).with_context(|| format!("geçmiş okunamadı: {}", yol.display()))?;
-        let k: OturumKaydi = serde_json::from_str(metin.trim_start_matches('\u{feff}')).context("oturum geçmişi bozuk")?;
+        let metin = std::fs::read_to_string(yol).with_context(|| t!("could not read history: {}", "geçmiş okunamadı: {}", yol.display()))?;
+        let k: OturumKaydi = serde_json::from_str(metin.trim_start_matches('\u{feff}')).context(t!("session history is corrupt", "oturum geçmişi bozuk"))?;
         Ok(Oturum {
             id: k.id,
             saglayici: k.saglayici,
@@ -195,10 +196,10 @@ impl Oturum {
     pub fn baslat(&mut self, mesaj: &str, ctx: Option<Uyandir>) -> Result<Akis> {
         let mesaj = mesaj.trim();
         if mesaj.is_empty() {
-            bail!("mesaj boş");
+            bail!(t!("message is empty", "mesaj boş"));
         }
         let klasor = mutlak(&self.klasor);
-        std::fs::create_dir_all(&klasor).with_context(|| format!("çalışma klasörü açılamadı: {}", klasor.display()))?;
+        std::fs::create_dir_all(&klasor).with_context(|| t!("could not open the working folder: {}", "çalışma klasörü açılamadı: {}", klasor.display()))?;
         let ilk = self.saglayici_oturumu.is_none();
         let bmetin = {
             let mut b = self.baglam.clone();
@@ -246,7 +247,7 @@ impl Oturum {
             c.env_remove("OPENCODE_PID");
         }
         saglayici::pencresiz(&mut c);
-        let mut child = c.spawn().with_context(|| format!("{} başlatılamadı", self.saglayici.ad()))?;
+        let mut child = c.spawn().with_context(|| t!("{} could not be started", "{} başlatılamadı", self.saglayici.ad()))?;
         let pid = child.id();
         if saglayici::stdin_ile(self.saglayici) {
             if let Some(mut girdi) = child.stdin.take() {
@@ -261,7 +262,7 @@ impl Oturum {
         }
         let (Some(cikti), Some(mut hata)) = (child.stdout.take(), child.stderr.take()) else {
             let _ = child.kill();
-            bail!("alt süreç boruları açılamadı");
+            bail!(t!("could not open the child process pipes", "alt süreç boruları açılamadı"));
         };
         self.olusturma_ms = if self.olusturma_ms == 0 { simdi_ms() } else { self.olusturma_ms };
         self.guncelleme_ms = simdi_ms();
@@ -300,7 +301,7 @@ impl Oturum {
             let iptal_oldu = iptal_t.load(Ordering::SeqCst);
             let cikis_ok = durum.map(|d| d.success()).unwrap_or(false);
             if !iptal_oldu && !cikis_ok && !ayristirici.hata_var() && !ayristirici.bitti() {
-                gonder(Olay::Hata(format!("{ad} hata ile kapandı{}", son_satirlar(&stderr))));
+                gonder(Olay::Hata(t!("{ad} closed with an error{}", "{ad} hata ile kapandı{}", son_satirlar(&stderr))));
             }
             for o in ayristirici.kapanis(cikis_ok && !iptal_oldu, iptal_oldu) {
                 gonder(o);
@@ -351,13 +352,13 @@ impl Oturum {
                         *sonuc = Some(s.sonuc);
                         *hata = s.hata;
                         if ad.is_empty() {
-                            *ad = s.ad.unwrap_or_else(|| "araç".into());
+                            *ad = s.ad.unwrap_or_else(|| t!("tool", "araç").into());
                         }
                     }
                 } else {
                     self.ogeler.push(Icerik::Arac {
                         kimlik: s.kimlik,
-                        ad: s.ad.unwrap_or_else(|| "araç".into()),
+                        ad: s.ad.unwrap_or_else(|| t!("tool", "araç").into()),
                         ozet: String::new(),
                         sonuc: Some(s.sonuc),
                         hata: s.hata,

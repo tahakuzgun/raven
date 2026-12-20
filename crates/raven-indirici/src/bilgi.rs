@@ -1,5 +1,6 @@
 //! `yt-dlp -J` çıktısını okur: başlık, süre, kanal, küçük resim, biçimler ve oynatma listesi öğeleri.
 
+use raven_dil::t;
 use anyhow::{Context, Result, anyhow};
 use serde_json::Value;
 
@@ -105,7 +106,7 @@ fn oge_oku(v: &Value) -> OgeOzeti {
     OgeOzeti {
         id,
         url,
-        baslik: metin(v, "title").unwrap_or_else(|| "başlıksız".to_string()),
+        baslik: metin(v, "title").unwrap_or_else(|| t!("untitled", "başlıksız").to_string()),
         sure: sayi(v, "duration").unwrap_or(0.0),
     }
 }
@@ -154,14 +155,14 @@ fn kucuk_resim(v: &Value) -> String {
 
 /// `yt-dlp -J` JSON metnini okur.
 pub fn coz(json: &str) -> Result<VideoBilgi> {
-    let v: Value = serde_json::from_str(json).context("yt-dlp çıktısı JSON değil")?;
+    let v: Value = serde_json::from_str(json).context(t!("yt-dlp output is not JSON", "yt-dlp çıktısı JSON değil"))?;
     if let Some(hata) = metin_alan(&v, "error") {
         return Err(anyhow!(hata));
     }
     let tur = metin(&v, "_type").unwrap_or_else(|| "video".to_string());
     let mut b = VideoBilgi {
         id: metin(&v, "id").unwrap_or_default(),
-        baslik: metin(&v, "title").unwrap_or_else(|| "başlıksız".to_string()),
+        baslik: metin(&v, "title").unwrap_or_else(|| t!("untitled", "başlıksız").to_string()),
         sure: sayi(&v, "duration").unwrap_or(0.0),
         kanal: metin(&v, "channel").or_else(|| metin(&v, "uploader")).unwrap_or_default(),
         kucuk_resim: kucuk_resim(&v),

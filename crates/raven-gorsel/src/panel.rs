@@ -5,6 +5,7 @@
 //! Panel görünmezken hiçbir şey çizmez. Küçük resimler yalnız görünen kutular için arka planda üretilir;
 //! işler arka plan iş parçacığında (rayon ile çok çekirdek) döner, ilerleme gelince pencere uyandırılır.
 
+use raven_dil::{t, tf};
 use crate::donustur::DonusturAyar;
 use crate::isler::{self, IsAyar, IsKolu, IsSonuc, IslemTuru};
 use crate::kes::KesAyar;
@@ -119,17 +120,17 @@ impl GorselDurumu {
     pub fn ayar_olustur(&self) -> anyhow::Result<IsAyar> {
         let cikti = self.cikti.trim();
         if cikti.is_empty() {
-            anyhow::bail!("çıktı klasörü boş olamaz");
+            anyhow::bail!(t!("output folder cannot be empty", "çıktı klasörü boş olamaz"));
         }
         if !(1..=100).contains(&self.kalite) {
-            anyhow::bail!("kalite 1..100 olmalı: {}", self.kalite);
+            anyhow::bail!(t!("quality must be 1..100: {}", "kalite 1..100 olmalı: {}", self.kalite));
         }
         let boyut = match self.boyut.trim() {
             "" => None,
             s => {
-                let v: u32 = s.parse().map_err(|_| anyhow::anyhow!("boyut sayı değil: {s}"))?;
+                let v: u32 = s.parse().map_err(|_| anyhow::anyhow!(tf!("size is not a number: {s}", "boyut sayı değil: {s}")))?;
                 if v == 0 {
-                    anyhow::bail!("boyut 0 olamaz");
+                    anyhow::bail!(t!("size cannot be 0", "boyut 0 olamaz"));
                 }
                 Some(v)
             }
@@ -137,9 +138,9 @@ impl GorselDurumu {
         let yuzde = match self.yuzde.trim() {
             "" => None,
             s => {
-                let v: f32 = s.parse().map_err(|_| anyhow::anyhow!("yüzde sayı değil: {s}"))?;
+                let v: f32 = s.parse().map_err(|_| anyhow::anyhow!(tf!("percentage is not a number: {s}", "yüzde sayı değil: {s}")))?;
                 if !(v > 0.0) {
-                    anyhow::bail!("yüzde sıfırdan büyük olmalı");
+                    anyhow::bail!(t!("percentage must be greater than zero", "yüzde sıfırdan büyük olmalı"));
                 }
                 Some(v)
             }
@@ -257,10 +258,10 @@ fn boyut_yazi(b: u64) -> String {
 
 fn islem_bilgi(t: IslemTuru) -> (&'static str, &'static str, &'static str) {
     match t {
-        IslemTuru::Sikistir => (s::SIKISTIR, "Sıkıştır", "Kalite kaybı olmadan küçült"),
-        IslemTuru::Donustur => (s::DONUSTUR, "Dönüştür", "WEBP, JPG, PNG ve boyutlandırma"),
-        IslemTuru::Anahtarla => (s::ANAHTAR, "Anahtarla", "Magenta ya da yeşil zemini sil"),
-        IslemTuru::Kes => (s::KES, "Sayfa kes", "Çizim sayfasından figürleri ayır"),
+        IslemTuru::Sikistir => (s::SIKISTIR, t!("Compress", "Sıkıştır"), t!("Shrink without quality loss", "Kalite kaybı olmadan küçült")),
+        IslemTuru::Donustur => (s::DONUSTUR, t!("Convert", "Dönüştür"), t!("WEBP, JPG, PNG and resizing", "WEBP, JPG, PNG ve boyutlandırma")),
+        IslemTuru::Anahtarla => (s::ANAHTAR, t!("Key out", "Anahtarla"), t!("Remove the magenta or green background", "Magenta ya da yeşil zemini sil")),
+        IslemTuru::Kes => (s::KES, t!("Cut page", "Sayfa kes"), t!("Split figures from the drawing page", "Çizim sayfasından figürleri ayır")),
     }
 }
 
@@ -288,7 +289,7 @@ pub fn panel(ui: &mut Ui, d: &mut GorselDurumu) {
             d.is = None;
             d.calisiyor = false;
             if d.hata.is_none() {
-                d.mesaj = Some(format!("Bitti: {} sonuç", d.sonuclar.len()));
+                d.mesaj = Some(t!("Done: {} results", "Bitti: {} sonuç", d.sonuclar.len()));
             }
         }
     }
@@ -306,7 +307,7 @@ pub fn panel(ui: &mut Ui, d: &mut GorselDurumu) {
 fn sol_panel(ui: &mut Ui, d: &mut GorselDurumu, ctx: &egui::Context) {
     let alan = ui.max_rect();
     ui.painter().vline(alan.right() + 15.5, (alan.top() - 18.0)..=(alan.bottom() + 18.0), Stroke::new(1.0, CIZGI));
-    ui.label(RichText::new("İşlem").font(tema::kalin(13.0)).color(SONUK));
+    ui.label(RichText::new(t!("Action", "İşlem")).font(tema::kalin(13.0)).color(SONUK));
     ui.add_space(8.0);
     for t in IslemTuru::hepsi() {
         let (simge, ad, alt) = islem_bilgi(t);
@@ -330,7 +331,7 @@ fn sol_panel(ui: &mut Ui, d: &mut GorselDurumu, ctx: &egui::Context) {
         ui.add_space(6.0);
     }
     ui.add_space(12.0);
-    ui.label(RichText::new("Ayarlar").font(tema::kalin(13.0)).color(SONUK));
+    ui.label(RichText::new(t!("Settings", "Ayarlar")).font(tema::kalin(13.0)).color(SONUK));
     ui.add_space(8.0);
     ayarlar(ui, d);
 
@@ -342,16 +343,16 @@ fn sol_panel(ui: &mut Ui, d: &mut GorselDurumu, ctx: &egui::Context) {
     let alt = Rect::from_min_size(pos2(kalan.left(), (kalan.bottom() - alt_boy).max(kalan.top())), vec2(en_sabit, alt_boy));
     ui.new_child(egui::UiBuilder::new().max_rect(alt)).scope(|ui| {
         ui.set_max_width(en_sabit);
-        ui.label(RichText::new("Çıktı klasörü").font(tema::font(11.5)).color(SONUK));
+        ui.label(RichText::new(t!("Output folder", "Çıktı klasörü")).font(tema::font(11.5)).color(SONUK));
         ui.horizontal(|ui| {
             ui.spacing_mut().item_spacing.x = 4.0;
             ui.add_sized(vec2(en_sabit - 68.0, 26.0), egui::TextEdit::singleline(&mut d.cikti));
-            if ui.add_sized(vec2(28.0, 26.0), egui::Button::new("…")).on_hover_text("Klasör seç").clicked()
+            if ui.add_sized(vec2(28.0, 26.0), egui::Button::new("…")).on_hover_text(t!("Choose folder", "Klasör seç")).clicked()
                 && let Some(k) = rfd::FileDialog::new().set_directory(d.cikti.trim()).pick_folder()
             {
                 d.cikti = k.display().to_string();
             }
-            if ui.add_sized(vec2(28.0, 26.0), egui::Button::new(RichText::new(s::KLASOR).font(tema::simge_font(12.0)))).on_hover_text("Klasörü aç").clicked() {
+            if ui.add_sized(vec2(28.0, 26.0), egui::Button::new(RichText::new(s::KLASOR).font(tema::simge_font(12.0)))).on_hover_text(t!("Open folder", "Klasörü aç")).clicked() {
                 klasor_ac(Path::new(d.cikti.trim()));
             }
         });
@@ -375,7 +376,7 @@ fn sol_panel(ui: &mut Ui, d: &mut GorselDurumu, ctx: &egui::Context) {
         } else {
             let renk = if etkin { tema::karis(MOR, Color32::from_rgb(166, 148, 255), h) } else { KART };
             p.rect_filled(r, CornerRadius::same(10), renk);
-            let yazi = if d.dosyalar.is_empty() { "Önce resim ekle".to_string() } else { format!("{} resmi işle", d.dosyalar.len()) };
+            let yazi = if d.dosyalar.is_empty() { t!("Add images first", "Önce resim ekle").to_string() } else { t!("Process {} images", "{} resmi işle", d.dosyalar.len()) };
             let yc = if etkin { Color32::WHITE } else { SONUK };
             p.text(pos2(r.center().x - 8.0, r.center().y), Align2::RIGHT_CENTER, s::OYNAT, tema::simge_font(13.0), yc);
             p.text(pos2(r.center().x + 2.0, r.center().y), Align2::LEFT_CENTER, yazi, tema::kalin(14.0), yc);
@@ -455,18 +456,18 @@ fn ayarlar(ui: &mut Ui, d: &mut GorselDurumu) {
     ui.spacing_mut().slider_width = 150.0;
     match d.islem {
         IslemTuru::Sikistir => {
-            etiket(ui, "Sıkıştırma gücü");
+            etiket(ui, t!("Compression strength", "Sıkıştırma gücü"));
             ui.add(egui::Slider::new(&mut d.seviye, 0..=6).show_value(true));
             ui.label(
-                RichText::new("PNG'yi kayıpsız küçültür: resim piksel piksel aynı kalır, yalnız dosya hafifler. Güç arttıkça biraz daha küçülür ama uzun sürer: 2 iyi denge, 6 en küçük ama yavaş. JPG ve WEBP'ye dokunmaz, onlar için Dönüştür'ü kullan.")
+                RichText::new(t!("Losslessly shrinks PNG: pixels stay identical, only the file gets lighter. Higher strength shrinks it more but takes longer: 2 is a good balance, 6 is the smallest but slow. Leaves JPG and WEBP alone, use Convert for those.", "PNG'yi kayıpsız küçültür: resim piksel piksel aynı kalır, yalnız dosya hafifler. Güç arttıkça biraz daha küçülür ama uzun sürer: 2 iyi denge, 6 en küçük ama yavaş. JPG ve WEBP'ye dokunmaz, onlar için Dönüştür'ü kullan."))
                     .font(tema::font(11.0))
                     .color(SONUK),
             );
             ui.add_space(6.0);
-            ui.checkbox(&mut d.metadata_temizle, "Kamera ve konum bilgisini sil");
+            ui.checkbox(&mut d.metadata_temizle, t!("Remove camera and location data", "Kamera ve konum bilgisini sil"));
         }
         IslemTuru::Donustur => {
-            etiket(ui, "Biçim");
+            etiket(ui, t!("Format", "Biçim"));
             ui.horizontal(|ui| {
                 for b in [Bicim::Webp, Bicim::Jpg, Bicim::Png] {
                     ui.selectable_value(&mut d.bicim, b, b.ad());
@@ -474,54 +475,54 @@ fn ayarlar(ui: &mut Ui, d: &mut GorselDurumu) {
             });
             if d.bicim != Bicim::Png {
                 ui.add_space(4.0);
-                etiket(ui, "Kalite");
+                etiket(ui, t!("Quality", "Kalite"));
                 ui.add(egui::Slider::new(&mut d.kalite, 1..=100));
                 let (yorum, renk) = match d.kalite {
-                    90..=100 => ("Göze fark edilmez, dosya yine de küçülür.", CAM),
-                    75..=89 => ("Yakından bakınca az fark, dosya epey küçülür.", CAM),
-                    50..=74 => ("Fark edilir bozulma başlar.", UYARI),
-                    _ => ("Belirgin bozulma, yalnız çok küçük dosya gerekiyorsa.", HATA),
+                    90..=100 => (t!("Not noticeable to the eye, the file still gets smaller.", "Göze fark edilmez, dosya yine de küçülür."), CAM),
+                    75..=89 => (t!("Small difference up close, the file gets much smaller.", "Yakından bakınca az fark, dosya epey küçülür."), CAM),
+                    50..=74 => (t!("Visible damage starts.", "Fark edilir bozulma başlar."), UYARI),
+                    _ => (t!("Clear damage, only if you need a very small file.", "Belirgin bozulma, yalnız çok küçük dosya gerekiyorsa."), HATA),
                 };
                 ui.label(RichText::new(yorum).font(tema::font(11.0)).color(renk));
             }
             ui.add_space(4.0);
-            etiket(ui, "Boyutlandır (boş bırakırsan aynı kalır)");
+            etiket(ui, t!("Resize (leave empty to keep the same size)", "Boyutlandır (boş bırakırsan aynı kalır)"));
             ui.horizontal(|ui| {
-                ui.add(egui::TextEdit::singleline(&mut d.boyut).hint_text("uzun kenar px").desired_width(110.0));
+                ui.add(egui::TextEdit::singleline(&mut d.boyut).hint_text(t!("long edge px", "uzun kenar px")).desired_width(110.0));
                 ui.label(RichText::new("ya da").color(SONUK));
                 ui.add(egui::TextEdit::singleline(&mut d.yuzde).hint_text("%").desired_width(50.0));
             });
         }
         IslemTuru::Anahtarla => {
-            ui.label(RichText::new("Zemin rengi kenarlardan bulunur ve saydam yapılır.").font(tema::font(11.5)).color(SONUK));
+            ui.label(RichText::new(t!("The background color is found from the edges and made transparent.", "Zemin rengi kenarlardan bulunur ve saydam yapılır.")).font(tema::font(11.5)).color(SONUK));
             ui.add_space(4.0);
-            ui.checkbox(&mut d.kirp, "Boşlukları kırp");
+            ui.checkbox(&mut d.kirp, t!("Trim empty space", "Boşlukları kırp"));
             ui.add_space(4.0);
-            etiket(ui, "Ad öneki");
-            ui.add(egui::TextEdit::singleline(&mut d.anahtar_onek).hint_text("isteğe bağlı").desired_width(200.0));
+            etiket(ui, t!("Name prefix", "Ad öneki"));
+            ui.add(egui::TextEdit::singleline(&mut d.anahtar_onek).hint_text(t!("optional", "isteğe bağlı")).desired_width(200.0));
         }
         IslemTuru::Kes => {
-            etiket(ui, "Ad öneki");
+            etiket(ui, t!("Name prefix", "Ad öneki"));
             ui.add(egui::TextEdit::singleline(&mut d.kes_onek).hint_text("s_lukaku_").desired_width(200.0));
             ui.add_space(4.0);
-            etiket(ui, "Ad şablonu");
+            etiket(ui, t!("Name template", "Ad şablonu"));
             ui.add(egui::TextEdit::singleline(&mut d.kes_sablon).hint_text("{onek}{no}").desired_width(200.0));
             ui.add_space(4.0);
-            etiket(ui, "En büyük figür boyu");
+            etiket(ui, t!("Largest figure size", "En büyük figür boyu"));
             ui.add(egui::DragValue::new(&mut d.kes_boy).range(1..=4000).suffix(" px"));
             ui.add_space(4.0);
-            ui.label(RichText::new("Aynı sayfadaki figürler aynı ölçekte kesilir. Kenara değen figür KESİK diye işaretlenir.").font(tema::font(11.0)).color(SONUK));
+            ui.label(RichText::new(t!("Figures on the same page are cut at the same scale. A figure touching the edge is marked CUT OFF.", "Aynı sayfadaki figürler aynı ölçekte kesilir. Kenara değen figür KESİK diye işaretlenir.")).font(tema::font(11.0)).color(SONUK));
         }
     }
     ui.add_space(10.0);
-    ui.label(RichText::new("Ortadaki bir resme tıkla: işlem o resme uygulanır, önce ve sonra yan yana gelir, gerçek boyut farkı ve kalite kaybı ölçülür.").font(tema::font(11.0)).color(MOR));
+    ui.label(RichText::new(t!("Click an image in the middle: the action is applied to it, before and after appear side by side, and the real size difference and quality loss are measured.", "Ortadaki bir resme tıkla: işlem o resme uygulanır, önce ve sonra yan yana gelir, gerçek boyut farkı ve kalite kaybı ölçülür.")).font(tema::font(11.0)).color(MOR));
 }
 
 fn orta(ui: &mut Ui, d: &mut GorselDurumu, ctx: &egui::Context) {
     // Başlık satırı.
     ui.horizontal(|ui| {
         let sonuc_var = !d.sonuclar.is_empty() || d.calisiyor;
-        for (g, ad) in [(Gorunum::Girdiler, format!("Girdiler  {}", d.dosyalar.len())), (Gorunum::Sonuclar, format!("Sonuçlar  {}", d.sonuclar.len()))] {
+        for (g, ad) in [(Gorunum::Girdiler, t!("Inputs  {}", "Girdiler  {}", d.dosyalar.len())), (Gorunum::Sonuclar, t!("Results  {}", "Sonuçlar  {}", d.sonuclar.len()))] {
             if g == Gorunum::Sonuclar && !sonuc_var {
                 continue;
             }
@@ -538,7 +539,7 @@ fn orta(ui: &mut Ui, d: &mut GorselDurumu, ctx: &egui::Context) {
             ui.add_space(10.0);
         }
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-            if !d.dosyalar.is_empty() && !d.calisiyor && ui.add(egui::Button::new(RichText::new("Temizle").color(SONUK)).frame(false)).clicked() {
+            if !d.dosyalar.is_empty() && !d.calisiyor && ui.add(egui::Button::new(RichText::new(t!("Clear", "Temizle")).color(SONUK)).frame(false)).clicked() {
                 d.dosyalar.clear();
                 d.sonuclar.clear();
                 d.boyutlar.clear();
@@ -546,13 +547,13 @@ fn orta(ui: &mut Ui, d: &mut GorselDurumu, ctx: &egui::Context) {
                 d.hata = None;
                 d.gorunum = Gorunum::Girdiler;
             }
-            if ui.button(RichText::new("Klasör ekle").font(tema::font(12.5))).clicked()
+            if ui.button(RichText::new(t!("Add folder", "Klasör ekle")).font(tema::font(12.5))).clicked()
                 && let Some(k) = rfd::FileDialog::new().pick_folder()
             {
                 d.dosya_ekle(vec![k]);
             }
-            if ui.button(RichText::new("Resim ekle").font(tema::font(12.5))).clicked()
-                && let Some(y) = rfd::FileDialog::new().add_filter("Resim", &["png", "jpg", "jpeg", "webp"]).pick_files()
+            if ui.button(RichText::new(t!("Add image", "Resim ekle")).font(tema::font(12.5))).clicked()
+                && let Some(y) = rfd::FileDialog::new().add_filter(t!("Image", "Resim"), &["png", "jpg", "jpeg", "webp"]).pick_files()
             {
                 d.dosya_ekle(y);
             }
@@ -569,8 +570,8 @@ fn orta(ui: &mut Ui, d: &mut GorselDurumu, ctx: &egui::Context) {
         p.rect_stroke(kutu.shrink(10.0), CornerRadius::same(14), Stroke::new(1.5, if surukleniyor { MOR } else { CIZGI }), StrokeKind::Inside);
         p.circle_filled(pos2(kutu.center().x, kutu.top() + 84.0), 32.0, tema::karis(KART2, MOR, 0.25));
         p.text(pos2(kutu.center().x, kutu.top() + 84.0), Align2::CENTER_CENTER, s::RESIM, tema::simge_font(26.0), MOR);
-        p.text(pos2(kutu.center().x, kutu.top() + 146.0), Align2::CENTER_CENTER, "Resimleri ya da klasörü buraya bırak", tema::kalin(16.0), YAZI);
-        p.text(pos2(kutu.center().x, kutu.top() + 172.0), Align2::CENTER_CENTER, "PNG, JPG, WEBP. Klasörün içindekiler tek tek eklenir.", tema::font(12.0), SONUK);
+        p.text(pos2(kutu.center().x, kutu.top() + 146.0), Align2::CENTER_CENTER, t!("Drop images or a folder here", "Resimleri ya da klasörü buraya bırak"), tema::kalin(16.0), YAZI);
+        p.text(pos2(kutu.center().x, kutu.top() + 172.0), Align2::CENTER_CENTER, t!("PNG, JPG, WEBP. Files inside the folder are added one by one.", "PNG, JPG, WEBP. Klasörün içindekiler tek tek eklenir."), tema::font(12.0), SONUK);
         return;
     }
 
@@ -590,7 +591,7 @@ fn orta(ui: &mut Ui, d: &mut GorselDurumu, ctx: &egui::Context) {
                 ui.label(RichText::new(s::UYARI).font(tema::simge_font(13.0)).color(HATA));
                 let mut m = Vec::new();
                 if kesik > 0 {
-                    m.push(format!("{kesik} figür kenara değiyor (KESİK)"));
+                    m.push(tf!("{kesik} figures touch the edge (CUT OFF)", "{kesik} figür kenara değiyor (KESİK)"));
                 }
                 if hatali > 0 {
                     m.push(format!("{hatali} dosyada hata"));
@@ -669,14 +670,14 @@ fn resim_kutusu(ui: &mut Ui, d: &mut GorselDurumu, r: Rect, yol: &Path, sonuc: O
     p.with_clip_rect(Rect::from_min_max(pos2(r.left() + 10.0, r.top()), pos2(r.right() - 10.0, r.bottom()))).galley(pos2(r.left() + 10.0, r.bottom() - 40.0), ad_g, YAZI);
     let alt = match sonuc {
         Some(s) if s.hata.is_some() => (s.hata.clone().unwrap_or_default(), HATA),
-        Some(s) if s.kesik => (format!("KESİK  ·  {}", s.ozet), HATA),
+        Some(s) if s.kesik => (t!("CUT OFF  ·  {}", "KESİK  ·  {}", s.ozet), HATA),
         Some(s) => {
             let once = d.boyut_al(&s.kaynak);
             let sonra = s.cikti.as_ref().and_then(|c| d.boyut_al(c));
             match (once, sonra) {
                 (Some(a), Some(b)) if a > 0 => {
                     let fark = (b as f64 / a as f64 - 1.0) * 100.0;
-                    let ne = if fark <= 0.0 { format!("%{:.0} küçüldü", -fark) } else { format!("%{fark:.0} büyüdü") };
+                    let ne = if fark <= 0.0 { t!("%{:.0} smaller", "%{:.0} küçüldü", -fark) } else { tf!("%{fark:.0} larger", "%{fark:.0} büyüdü") };
                     (format!("{} → {}  ·  {ne}", boyut_yazi(a), boyut_yazi(b)), if fark <= 0.0 { CAM } else { UYARI })
                 }
                 _ => (s.ozet.clone(), CAM),
@@ -710,7 +711,7 @@ fn resim_kutusu(ui: &mut Ui, d: &mut GorselDurumu, r: Rect, yol: &Path, sonuc: O
         // Tek tık: önizleme (sonuçta asıl resimle karşılaştır).
         d.onizle_iste = Some(sonuc.map(|s| s.kaynak.clone()).unwrap_or_else(|| yol.to_path_buf()));
     }
-    let ipucu = if sonuc.is_some() { "Tık: önizleme. Çift tık: aç" } else { "Tık: önizleme. Çift tık: aç. Sağ üst: listeden çıkar" };
+    let ipucu = if sonuc.is_some() { t!("Click: preview. Double-click: open", "Tık: önizleme. Çift tık: aç") } else { t!("Click: preview. Double-click: open. Top right: remove from list", "Tık: önizleme. Çift tık: aç. Sağ üst: listeden çıkar") };
     y.on_hover_text(format!("{}\n{ipucu}", yol.display()));
     kaldir
 }

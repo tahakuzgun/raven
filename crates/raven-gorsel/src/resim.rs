@@ -1,5 +1,6 @@
 //! Resim okuma, biçim dönüştürme ve Lanczos yeniden boyutlandırma ortak parçaları.
 
+use raven_dil::{t, tf};
 use anyhow::{Context, Result, bail};
 use image::imageops::FilterType;
 use image::{DynamicImage, ImageFormat, RgbaImage};
@@ -47,7 +48,7 @@ impl FromStr for Bicim {
             "png" => Ok(Bicim::Png),
             "jpg" | "jpeg" => Ok(Bicim::Jpg),
             "webp" => Ok(Bicim::Webp),
-            x => bail!("bilinmeyen biçim: {x} (png, jpg, webp)"),
+            x => bail!(tf!("unknown format: {x} (png, jpg, webp)", "bilinmeyen biçim: {x} (png, jpg, webp)")),
         }
     }
 }
@@ -60,14 +61,14 @@ pub fn resim_mi(yol: &Path) -> bool {
 /// Verilen dosya ve klasörlerden resim yollarını toplar. Klasörün içindekiler sıralıdır.
 pub fn yollari_topla(girdiler: &[String]) -> Result<Vec<PathBuf>> {
     if girdiler.is_empty() {
-        bail!("dosya ya da klasör ver");
+        bail!(t!("give a file or folder", "dosya ya da klasör ver"));
     }
     let mut yollar = Vec::new();
     for g in girdiler {
         let p = PathBuf::from(g);
         if p.is_dir() {
             let mut yerliler: Vec<PathBuf> = std::fs::read_dir(&p)
-                .with_context(|| format!("{} klasörü okunamadı", p.display()))?
+                .with_context(|| t!("{} folder could not be read", "{} klasörü okunamadı", p.display()))?
                 .filter_map(|e| e.ok().map(|e| e.path()))
                 .filter(|y| y.is_file() && resim_mi(y))
                 .collect();
@@ -83,7 +84,7 @@ pub fn yollari_topla(girdiler: &[String]) -> Result<Vec<PathBuf>> {
 }
 
 pub fn oku_rgba(yol: &Path) -> Result<RgbaImage> {
-    let img = image::open(yol).with_context(|| format!("{} resim olarak açılamadı", yol.display()))?;
+    let img = image::open(yol).with_context(|| t!("{} could not be opened as an image", "{} resim olarak açılamadı", yol.display()))?;
     Ok(img.to_rgba8())
 }
 
@@ -137,10 +138,10 @@ pub fn beyaza_bas(img: &RgbaImage) -> image::RgbImage {
 pub fn kaydet(img: &RgbaImage, yol: &Path, bicim: Bicim, kalite: u8) -> Result<()> {
     if let Some(ust) = yol.parent() {
         if !ust.as_os_str().is_empty() {
-            std::fs::create_dir_all(ust).with_context(|| format!("{} klasörü açılamadı", ust.display()))?;
+            std::fs::create_dir_all(ust).with_context(|| t!("{} folder could not be opened", "{} klasörü açılamadı", ust.display()))?;
         }
     }
-    let dosya = File::create(yol).with_context(|| format!("{} yazılamadı", yol.display()))?;
+    let dosya = File::create(yol).with_context(|| t!("{} could not be written", "{} yazılamadı", yol.display()))?;
     let mut yazici = BufWriter::new(dosya);
     let sonuc: Result<()> = match bicim {
         Bicim::Png => DynamicImage::ImageRgba8(img.clone()).write_to(&mut yazici, ImageFormat::Png).map_err(Into::into),

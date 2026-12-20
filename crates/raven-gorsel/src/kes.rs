@@ -2,6 +2,7 @@
 //! her birini ayrı dosyaya yazar, aynı sayfadakileri aynı ölçekte tutar ve
 //! `raven_yardimci::poz::oku` ile kesik kenar denetimini yapar.
 
+use raven_dil::{t, tf};
 use crate::anahtarla::{self, Duzlem, Parcalar};
 use crate::resim;
 use anyhow::{Context, Result, bail};
@@ -143,13 +144,13 @@ pub fn figurleri_bul(_d: &Duzlem, pj: &Parcalar, bosluk: u32) -> Vec<Figur> {
 /// `boy`: en büyük figürün yüksekliği.
 pub fn resim_kes(img: &RgbaImage, ayar: &KesAyar) -> Result<Vec<KesilenResim>> {
     if img.width() == 0 || img.height() == 0 {
-        bail!("boş sayfa");
+        bail!(t!("empty page", "boş sayfa"));
     }
     let d = Duzlem::yeni(img);
     let pj = anahtarla::parcalari_bul(&d);
     let gruplar = figurleri_bul(&d, &pj, ayar.bosluk(img.width(), img.height()));
     if gruplar.is_empty() {
-        bail!("sayfada figür bulunamadı (magenta zemin ve ön plan yok)");
+        bail!(t!("no figure found on the page (no magenta background or foreground)", "sayfada figür bulunamadı (magenta zemin ve ön plan yok)"));
     }
     let mut ham: Vec<([u32; 4], RgbaImage)> = Vec::new();
     for g in &gruplar {
@@ -160,7 +161,7 @@ pub fn resim_kes(img: &RgbaImage, ayar: &KesAyar) -> Result<Vec<KesilenResim>> {
         ham.push((kutu, kirpik));
     }
     if ham.is_empty() {
-        bail!("figürlerin görünür pikseli kalmadı");
+        bail!(t!("no visible pixels left in the figures", "figürlerin görünür pikseli kalmadı"));
     }
     let en_buyuk_boy = ham.iter().map(|(_, r)| r.height()).max().unwrap_or(1).max(1);
     let olcek = ayar.boy.max(1) as f64 / en_buyuk_boy as f64;
@@ -193,7 +194,7 @@ pub fn sayfa_kes(kaynak: &Path, cikti_klasoru: &Path, ayar: &KesAyar, basla_no: 
     let img = resim::oku_rgba(kaynak)?;
     let kesilenler = resim_kes(&img, ayar)?;
     std::fs::create_dir_all(cikti_klasoru)
-        .with_context(|| format!("{} klasörü açılamadı", cikti_klasoru.display()))?;
+        .with_context(|| t!("{} folder could not be opened", "{} klasörü açılamadı", cikti_klasoru.display()))?;
     let sayfa = kaynak.file_stem().and_then(|s| s.to_str()).unwrap_or("sayfa");
     let mut sonuc = Vec::new();
     for (i, k) in kesilenler.into_iter().enumerate() {
@@ -203,7 +204,7 @@ pub fn sayfa_kes(kaynak: &Path, cikti_klasoru: &Path, ayar: &KesAyar, basla_no: 
         resim::png_yaz(&dosya, &k.resim)?;
         let (kesik, kesikler, uyarilar, oran) = match poz::oku(&dosya) {
             Ok(kart) => (!kart.kesikler.is_empty(), kart.kesikler, kart.uyarilar, kart.oran),
-            Err(e) => (false, Vec::new(), vec![format!("poz kartı okunamadı: {e:#}")], None),
+            Err(e) => (false, Vec::new(), vec![tf!("could not read pose card: {e:#}", "poz kartı okunamadı: {e:#}")], None),
         };
         sonuc.push(KesilenFigur {
             dosya,
@@ -217,7 +218,7 @@ pub fn sayfa_kes(kaynak: &Path, cikti_klasoru: &Path, ayar: &KesAyar, basla_no: 
         });
     }
     if sonuc.is_empty() {
-        bail!("{}: figür çıkmadı", kaynak.display());
+        bail!(t!("{}: no figure came out", "{}: figür çıkmadı", kaynak.display()));
     }
     Ok(sonuc)
 }

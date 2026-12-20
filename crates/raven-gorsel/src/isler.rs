@@ -1,6 +1,7 @@
 //! Görsel paneli ve komut satırının paylaştığı iş kolları: arka plan iş parçacığında
 //! rayon ile çok çekirdek çalışır, ilerleme ve sonuçları paylaşılan duruma yazar.
 
+use raven_dil::t;
 use crate::anahtarla;
 use crate::donustur::{self, DonusturAyar};
 use crate::kes::{self, KesAyar};
@@ -24,10 +25,10 @@ pub enum IslemTuru {
 impl IslemTuru {
     pub fn ad(self) -> &'static str {
         match self {
-            IslemTuru::Sikistir => "Sıkıştır",
-            IslemTuru::Donustur => "Dönüştür",
-            IslemTuru::Anahtarla => "Anahtarla",
-            IslemTuru::Kes => "Sayfa kes",
+            IslemTuru::Sikistir => t!("Compress", "Sıkıştır"),
+            IslemTuru::Donustur => t!("Convert", "Dönüştür"),
+            IslemTuru::Anahtarla => t!("Key out", "Anahtarla"),
+            IslemTuru::Kes => t!("Cut page", "Sayfa kes"),
         }
     }
     pub fn hepsi() -> [IslemTuru; 4] {
@@ -198,7 +199,7 @@ fn kok(yol: &Path) -> String {
 
 fn genislet(ayar: &IsAyar) -> Result<Vec<PathBuf>> {
     if ayar.dosyalar.is_empty() {
-        bail!("dosya ya da klasör yok: sürükleyip bırak");
+        bail!(t!("no file or folder: drag and drop", "dosya ya da klasör yok: sürükleyip bırak"));
     }
     let girdiler: Vec<String> = ayar.dosyalar.iter().map(|p| p.to_string_lossy().into_owned()).collect();
     resim::yollari_topla(&girdiler)
@@ -230,7 +231,7 @@ fn calistir(ayar: &IsAyar, p: &Paylasim) -> Result<()> {
                 .filter(|y| y.extension().and_then(|s| s.to_str()).map(|s| s.eq_ignore_ascii_case("png")).unwrap_or(false))
                 .collect();
             if pngler.is_empty() {
-                bail!("sıkıştırılacak PNG dosyası yok");
+                bail!(t!("no PNG file to compress", "sıkıştırılacak PNG dosyası yok"));
             }
             {
                 let mut d = p.durum.lock().unwrap_or_else(|e| e.into_inner());
@@ -246,7 +247,7 @@ fn calistir(ayar: &IsAyar, p: &Paylasim) -> Result<()> {
                     Ok(x) => IsSonuc {
                         kaynak: kaynak.clone(),
                         cikti: Some(x.cikti),
-                        ozet: format!("{} -> {} bayt (%{:.1} kazanç)", x.once, x.sonra, x.kazanc),
+                        ozet: t!("{} -> {} bytes (%{:.1} saved)", "{} -> {} bayt (%{:.1} kazanç)", x.once, x.sonra, x.kazanc),
                         kesik: false,
                         hata: None,
                     },
@@ -258,7 +259,7 @@ fn calistir(ayar: &IsAyar, p: &Paylasim) -> Result<()> {
         }
         IslemTuru::Donustur => {
             if dosyalar.is_empty() {
-                bail!("dönüştürülecek resim yok");
+                bail!(t!("no image to convert", "dönüştürülecek resim yok"));
             }
             {
                 let mut d = p.durum.lock().unwrap_or_else(|e| e.into_inner());
@@ -338,14 +339,14 @@ fn calistir(ayar: &IsAyar, p: &Paylasim) -> Result<()> {
                         no += figurlar.len() as u32;
                         for f in figurlar {
                             let ozet = if f.kesik {
-                                format!(
-                                    "{}x{} KESİK: {}",
+                                t!(
+                                    "{}x{} CUT OFF: {}", "{}x{} KESİK: {}",
                                     f.boyut[0],
                                     f.boyut[1],
                                     f.kesikler.iter().map(|k| format!("{} ({} px)", k.yer, k.uzunluk)).collect::<Vec<_>>().join("; ")
                                 )
                             } else {
-                                format!("{}x{} sağlam", f.boyut[0], f.boyut[1])
+                                t!("{}x{} intact", "{}x{} sağlam", f.boyut[0], f.boyut[1])
                             };
                             p.kaydet(IsSonuc { kaynak: f.kaynak, cikti: Some(f.dosya), ozet, kesik: f.kesik, hata: None });
                         }
@@ -387,7 +388,7 @@ mod testler {
         let kol = basla(IsAyar::default());
         let an = bitmesini_bekle(&kol);
         assert!(!an.calisiyor);
-        assert!(an.hata.as_deref().unwrap_or("").contains("dosya ya da klasör yok"));
+        assert!(an.hata.as_deref().unwrap_or("").contains("no file or folder"));
         assert!(an.sonuclar.is_empty());
     }
 

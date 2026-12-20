@@ -1,6 +1,7 @@
 //! Hızlı disk taraması: paralel dizin gezme (rayon + std::fs), boyutları alttan yukarı
 //! toplama. Bağlantı ve junction'lara girilmez, erişim reddi sessizce sayılır.
 
+use raven_dil::t;
 use anyhow::{Result, bail};
 use rayon::prelude::*;
 use std::cmp::Reverse;
@@ -311,15 +312,15 @@ impl Tarama {
 pub fn tara_ile(yol: &Path, ilk: usize, sayac: &Sayac, iptal: &AtomicBool) -> Result<Tarama> {
     let basla = Instant::now();
     let kok = std::path::absolute(yol)?;
-    let md = fs::symlink_metadata(&kok).map_err(|e| anyhow::anyhow!("yol okunamadı: {} ({e})", kok.display()))?;
+    let md = fs::symlink_metadata(&kok).map_err(|e| anyhow::anyhow!(t!("could not read path: {} ({e})", "yol okunamadı: {} ({e})", kok.display())))?;
     if !md.is_dir() {
-        bail!("klasör değil: {}", kok.display());
+        bail!(t!("not a folder: {}", "klasör değil: {}", kok.display()));
     }
     let top = TopDosya::yeni(ilk);
     let durum = GezDurum { sayac, iptal, top: &top };
     let agac = gez(&kok, &durum);
     if iptal.load(Ordering::Relaxed) {
-        bail!("iptal edildi");
+        bail!(t!("Cancelled", "iptal edildi"));
     }
     let son = sayac.anlik();
     let en_buyuk_klasorler = en_buyuk_klasorler(&agac, ilk);

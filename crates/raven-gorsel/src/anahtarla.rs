@@ -2,6 +2,7 @@
 //! kenardaki magenta sızıntısını temizler (despill), küçük adacıkları atar, sıkı kırpar.
 //! `test_veri/kp_kes.py` ve `aek_kes.py` içindeki `anahtarla`/`parcalar` ile aynı sonucu verir.
 
+use raven_dil::t;
 use crate::resim;
 use anyhow::{Result, bail};
 use image::RgbaImage;
@@ -369,7 +370,7 @@ pub struct AnahtarSonuc {
 pub fn resim_anahtarla(img: &RgbaImage, kirp: bool) -> Result<AnahtarSonuc> {
     let d = Duzlem::yeni(img);
     if img.width() == 0 || img.height() == 0 {
-        bail!("boş resim");
+        bail!(t!("empty image", "boş resim"));
     }
     let pj = parcalari_bul(&d);
     let etiketler: Vec<u32> = pj.parcalar.iter().map(|p| p.etiket).collect();

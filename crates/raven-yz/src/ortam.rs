@@ -1,6 +1,7 @@
 //! DeepSeek (OpenCode) oturum ortamı: her oturumun kendi veri klasörü, kimlik dosyasına sabit
 //! bağlantı (hard link) ve dış klasör iznini kapatan ayar dosyası.
 
+use raven_dil::t;
 use anyhow::{Context, Result, bail};
 use std::path::{Path, PathBuf};
 
@@ -40,18 +41,18 @@ pub fn opencode_ortami(oturum_adi: &str) -> Result<OpencodeOrtami> {
 /// Testlerde kök ve kimlik yolu verilerek çağrılabilen sürüm.
 pub fn opencode_ortami_kok(kok: &Path, auth_kaynak: &Path, oturum_adi: &str) -> Result<OpencodeOrtami> {
     if !auth_kaynak.is_file() {
-        bail!("DeepSeek kimlik dosyası yok: {} (oc_ortam.ps1 ile kurulmalı)", auth_kaynak.display());
+        bail!(t!("DeepSeek auth file not found: {} (set it up with oc_ortam.ps1)", "DeepSeek kimlik dosyası yok: {} (oc_ortam.ps1 ile kurulmalı)", auth_kaynak.display()));
     }
     let veri = kok.join(guvenli_ad(oturum_adi));
     let opencode = veri.join("opencode");
-    std::fs::create_dir_all(&opencode).with_context(|| format!("DeepSeek veri klasörü açılamadı: {}", opencode.display()))?;
+    std::fs::create_dir_all(&opencode).with_context(|| t!("could not open the DeepSeek data folder: {}", "DeepSeek veri klasörü açılamadı: {}", opencode.display()))?;
     let hedef = opencode.join("auth.json");
     if !hedef.exists() {
         std::fs::hard_link(auth_kaynak, &hedef)
-            .with_context(|| format!("kimlik dosyasına sabit bağlantı kurulamadı: {} -> {}", auth_kaynak.display(), hedef.display()))?;
+            .with_context(|| t!("could not link the auth file: {} -> {}", "kimlik dosyasına sabit bağlantı kurulamadı: {} -> {}", auth_kaynak.display(), hedef.display()))?;
     }
     let ayar_dosyasi = veri.join("ayar.json");
-    std::fs::write(&ayar_dosyasi, AYAR_ICERIGI).with_context(|| format!("OpenCode ayar dosyası yazılamadı: {}", ayar_dosyasi.display()))?;
+    std::fs::write(&ayar_dosyasi, AYAR_ICERIGI).with_context(|| t!("could not write the OpenCode settings file: {}", "OpenCode ayar dosyası yazılamadı: {}", ayar_dosyasi.display()))?;
     Ok(OpencodeOrtami { veri_klasoru: veri, ayar_dosyasi })
 }
 
@@ -105,7 +106,7 @@ mod testler {
     fn kimlik_yoksa_hata() {
         let kok = gecici_klasor("yok");
         let e = opencode_ortami_kok(&kok, &kok.join("olmayan.json"), "x").unwrap_err();
-        assert!(format!("{e:#}").contains("kimlik dosyası yok"));
+        assert!(format!("{e:#}").contains("auth file not found"));
         let _ = std::fs::remove_dir_all(&kok);
     }
 }

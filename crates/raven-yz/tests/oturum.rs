@@ -149,7 +149,7 @@ fn bos_mesaj_alt_surec_baslatmaz() {
     let klasor = gecici_klasor("bos");
     let mut o = Oturum::yeni(Saglayici::Claude, &klasor);
     let e = o.baslat("   \n ", None).err().expect("boş mesaj hata vermeli");
-    assert!(format!("{e:#}").contains("mesaj boş"));
+    assert!(format!("{e:#}").contains("message is empty"));
     assert!(o.ogeler.is_empty());
     let _ = std::fs::remove_dir_all(&klasor);
 }

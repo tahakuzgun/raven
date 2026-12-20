@@ -3688,3 +3688,58 @@
 	This Nightly window can't take AI agents. Use the stable Raven for them, or plain filmcraft-cli mcp --headless, which works without a window.	Bu Nightly penceresi yapay zekâ ajanlarını alamaz. Onlar için kararlı Raven’ı ya da penceresiz çalışan filmcraft-cli mcp --headless komutunu kullanın.
 	AI agent access is off	Yapay zekâ ajanlarının erişimi kapalı
 	Open AI settings	Yapay zekâ ayarlarını aç
+	The Raven engine is already exporting	Raven motoru zaten dışa aktarıyor
+	Could not start the Raven engine: {e}	Raven motoru başlatılamadı: {e}
+	Exporting with the Raven engine: {ad} ({sn} s)	Raven motoruyla dışa aktarılıyor: {ad} ({sn} sn)
+	Exported: {file} ({mb} MB, {sn} s)	Dışa aktarıldı: {file} ({mb} MB, {sn} sn)
+	The Raven engine could not export (exit code {durum}): {file}	Raven motoru dışa aktaramadı (çıkış {durum}): {file}
+	Exporting with the Raven engine: {file}	Raven motoruyla dışa aktarılıyor: {file}
+	Remove category	Kategoriyi kaldır
+	scanning	taranıyor
+	Scanning videos…	Videolar taranıyor…
+	Nothing here yet. Drag cards onto a category on the left.	Burada henüz bir şey yok. Kartları soldaki bir kategorinin üstüne sürükleyebilirsin.
+	This old video has no MP4. If you like, ask the AI to "Extract {ad} MP4".	Bu eski videonun MP4'ü yok. İstersen yapay zekâya "{ad} MP4'ünü çıkar" de.
+	New project	Yeni proje
+	Project name	Proje adı
+	Create	Oluştur
+	New channel or category	Yeni kanal ya da kategori
+	Under {ust}	{ust} altına
+	Example: Red Cartoon/Vertical	Örnek: Kırmızı Kartoon/Dikey
+	New name (changing the path moves it)	Yeni ad (yolunu değiştirirsen taşınır)
+	Change	Değiştir
+	Remove the category "{k}"?	"{k}" kategorisi kaldırılsın mı?
+	Contents move to the parent category. No files are deleted.	İçindekiler bir üst kategoriye geçer. Hiçbir dosya silinmez.
+	Opening {name} in the old editor	{name} eski editörde açılıyor
+	Could not open the old editor: {e}	Eski editör açılamadı: {e}
+	Old editor not found (%LOCALAPPDATA%\\Programs\\RavenStudio\\RavenVideoEditor.exe)	Eski editör bulunamadı (%LOCALAPPDATA%\\Programs\\RavenStudio\\RavenVideoEditor.exe)
+	Could not import {ad}: {errors}	{ad} içe aktarılamadı: {errors}
+	Jan	Oca
+	Feb	Şub
+	Mar	Mar
+	Apr	Nis
+	May	May
+	Jun	Haz
+	Jul	Tem
+	Aug	Ağu
+	Sep	Eyl
+	Oct	Eki
+	Nov	Kas
+	Dec	Ara
+	Today {time}	Bugün {time}
+	This project has no MP4. Go to Edit first, then export, or extract one with "Get MP4" in the old editor.	Bu projenin MP4'ü yok. Önce Düzenle'ye gir, dışa aktar ya da eski editörde "MP4 al" ile çıkar.
+	This old video has no MP4 or cover.	Bu eski videonun MP4'ü ve kapağı yok.
+	Watch	İzle
+	View cover	Kapağı gör
+	Show in folder	Klasörde göster
+	Edit {name}	{name} düzenle
+	Open in new editor	Yeni editörde aç
+	Open in old editor	Eski editörde aç
+	Scene editing is in the old Raven Video Editor	Sahne düzenleme eski Raven Video Editor'de
+	Hidden. To bring it back, tell the AI.	Gizlendi. Geri getirmek istersen yapay zekâya söyle.
+	Opening {ad}	{ad} açılıyor
+	Could not open {ad}: {e}	{ad} açılamadı: {e}
+	CHANNELS	KANALLAR
+	Add subcategory	Alt kategori ekle
+	+ New project	+ Yeni proje
+	Hide from list	Listeden gizle
+	Landscape	Yatay

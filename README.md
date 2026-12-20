@@ -2,7 +2,7 @@
   <img src="assets/app-icon/raven.png" width="128" alt="Raven logo">
 </p>
 
-<h1 align="center">Raven</h1>
+<h1 align="center">Raven · v0.5</h1>
 
 <p align="center"><b>A video editor and a desk of small tools in one Rust program, built to be driven by AI.</b></p>
 
@@ -22,7 +22,7 @@
 
 Raven started as a GPU motion-graphics editor for a cartoon football channel. It is now one window with tabs
 for the jobs that used to need five programs: editing video, cutting audio, downloading, shrinking images,
-cleaning the disk and taking screenshots. Every tab can also be driven by an AI agent over MCP.
+and cleaning the disk. Every tab can also be driven by an AI agent over MCP.
 
 The video editor is built on [FilmCraft](https://github.com/storytold/filmcraft), an open-source non-linear
 editor in Rust (MIT OR Apache-2.0). Raven adds its own scene engine on top: a Raven project opens on the
@@ -38,7 +38,12 @@ FilmCraft timeline with one clip per scene, so transitions, effects and keyframe
 | Downloader | yt-dlp front end: video or audio, quality, a section of a video only, browser cookies for sites that need a login, and a button that sends the file to the audio or video tab. |
 | Images | Lossless PNG compression (oxipng), conversion and resizing, keying a magenta or green background, cutting figures out of a drawing sheet. A before/after preview shows the real size change and the measured quality loss. |
 | Disk | Drive overview, a size map down to single files, known caches, duplicate files. Deletion only goes to the Recycle Bin. |
-| Capture | A tray program (`raven-yakala.exe`) with hotkeys: region (End), full screen, window, screen recording to MP4 or GIF, color picker, OCR. |
+
+The interface is in English, with Turkish as the second language. Raven follows the Windows display language
+and the setting can be changed in Settings. More languages will follow.
+
+There is also a small tray program for screenshots (`raven-yakala.exe`: region, full screen, window, MP4 or GIF
+recording, color picker, OCR). AI agents reach it through the `raven_yakala` MCP tool.
 
 Tabs start cold. A tab builds its state the first time it opens and drops it when you leave, unless work is
 still running there (a download, a scan, an unsaved audio edit).

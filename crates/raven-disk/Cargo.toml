@@ -12,6 +12,7 @@ default = []
 panel = ["dep:egui", "dep:craft-theme", "dep:rfd"]
 
 [dependencies]
+raven-dil = { workspace = true }
 anyhow.workspace = true
 serde.workspace = true
 serde_json.workspace = true

@@ -1,6 +1,7 @@
 //! Kopya dosya bulucu: fclones/czkawka yöntemiyle önce boyuta göre gruplar, sonra ilk
 //! 64 KB'ın blake3 özetine bakar, en son aynı kalanların tamamını hash'ler.
 
+use raven_dil::t;
 use crate::tarama::baglanti_mi;
 use anyhow::{Result, bail};
 use rayon::prelude::*;
@@ -165,18 +166,18 @@ pub fn bul(kok: &Path) -> Result<Vec<KopyaGrubu>> {
 
 pub fn bul_ile(kok: &Path, sayac: &KopyaSayac, iptal: &AtomicBool) -> Result<Vec<KopyaGrubu>> {
     let kok = std::path::absolute(kok)?;
-    let md = fs::symlink_metadata(&kok).map_err(|e| anyhow::anyhow!("yol okunamadı: {} ({e})", kok.display()))?;
+    let md = fs::symlink_metadata(&kok).map_err(|e| anyhow::anyhow!(t!("could not read path: {} ({e})", "yol okunamadı: {} ({e})", kok.display())))?;
     if !md.is_dir() {
-        bail!("klasör değil: {}", kok.display());
+        bail!(t!("not a folder: {}", "klasör değil: {}", kok.display()));
     }
-    sayac.asama_koy("dosyalar taranıyor");
+    sayac.asama_koy(t!("scanning files", "dosyalar taranıyor"));
     let durum = GezDurum { sayac, iptal };
     let dosyalar = dosyalari_gez(&kok, &durum);
     if iptal.load(Ordering::Relaxed) {
-        bail!("iptal edildi");
+        bail!(t!("Cancelled", "iptal edildi"));
     }
 
-    sayac.asama_koy("boyuta göre gruplanıyor");
+    sayac.asama_koy(t!("grouping by size", "boyuta göre gruplanıyor"));
     let mut boyut_gruplari: HashMap<u64, Vec<PathBuf>> = HashMap::new();
     for (b, p) in dosyalar {
         boyut_gruplari.entry(b).or_default().push(p);
@@ -207,7 +208,7 @@ pub fn bul_ile(kok: &Path, sayac: &KopyaSayac, iptal: &AtomicBool) -> Result<Vec
         })
         .collect();
     if iptal.load(Ordering::Relaxed) {
-        bail!("iptal edildi");
+        bail!(t!("Cancelled", "iptal edildi"));
     }
     if ilk_sonuc.is_empty() {
         return Ok(Vec::new());
@@ -241,7 +242,7 @@ pub fn bul_ile(kok: &Path, sayac: &KopyaSayac, iptal: &AtomicBool) -> Result<Vec
         })
         .collect();
     if iptal.load(Ordering::Relaxed) {
-        bail!("iptal edildi");
+        bail!(t!("Cancelled", "iptal edildi"));
     }
     let mut v = tam_sonuc;
     v.sort_by(|a, b| b.kazanc().cmp(&a.kazanc()).then(b.boyut.cmp(&a.boyut)).then(a.dosyalar[0].cmp(&b.dosyalar[0])));

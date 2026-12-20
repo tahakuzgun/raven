@@ -3,6 +3,7 @@
 //! Yükleme, normalleştirme, sınırlama, hız, dışa aktarma, spiker kesiti ve konuşma taraması
 //! arka plan iş parçacığında döner. Çalma `raven_ses::SesMotoru` ile yapılır.
 
+use raven_dil::{t, tf};
 use crate::dalga::TepeOnbellek;
 use crate::donustur::{Bicim, Kanal};
 use crate::duzen::{Belge, Egri};
@@ -152,7 +153,7 @@ impl SesDurumu {
 
     pub(crate) fn ac(&mut self, yol: PathBuf, ctx: &egui::Context) {
         if self.is.is_some() {
-            self.hata = Some("bir iş sürüyor, bitmesini bekle".into());
+            self.hata = Some(t!("a job is running, wait for it to finish", "bir iş sürüyor, bitmesini bekle").into());
             return;
         }
         if !yol.is_file() {
@@ -160,7 +161,7 @@ impl SesDurumu {
             return;
         }
         self.yol_metni = yol.display().to_string();
-        self.is_baslat(IsGirdi::Yukle(yol), "dosya yükleniyor (çözülüyor + dalga)", ctx);
+        self.is_baslat(IsGirdi::Yukle(yol), t!("loading file (decoding + waveform)", "dosya yükleniyor (çözülüyor + dalga)"), ctx);
     }
 
     pub(crate) fn is_baslat(&mut self, girdi: IsGirdi, etiket: &str, ctx: &egui::Context) {
@@ -196,7 +197,7 @@ impl SesDurumu {
                 self.belge = Some(belge);
                 self.dalga = Some(dalga);
                 self.hata = None;
-                self.mesaj = Some(format!("yüklendi: {stem} ({sure:.2} sn)"));
+                self.mesaj = Some(tf!("loaded: {stem} ({sure:.2} s)", "yüklendi: {stem} ({sure:.2} sn)"));
                 if let (Some((x, y)), Some(b)) = (self.deneme_secimi.take(), self.belge.as_mut()) {
                     b.secim_kur_sn(x, y);
                     self.imlec = x;
@@ -223,7 +224,7 @@ impl SesDurumu {
             IsCikti::Konusma { sure, bolgeler } => {
                 let toplam: f64 = bolgeler.iter().map(|b| b.sure()).sum();
                 self.konusma_sure = sure;
-                self.mesaj = Some(format!("{} konuşma bölgesi, toplam {:.2} sn (dosya {:.2} sn)", bolgeler.len(), toplam, sure));
+                self.mesaj = Some(t!("{} speech regions, {:.2} s total (file {:.2} s)", "{} konuşma bölgesi, toplam {:.2} sn (dosya {:.2} sn)", bolgeler.len(), toplam, sure));
                 self.konusma_bolgeleri = bolgeler;
                 self.hata = None;
             }
@@ -274,7 +275,7 @@ impl SesDurumu {
             return;
         }
         let Some(belge) = &self.belge else {
-            self.hata = Some("önce bir dosya aç".into());
+            self.hata = Some(t!("open a file first", "önce bir dosya aç").into());
             return;
         };
         if belge.kare_sayisi() == 0 {
@@ -287,7 +288,7 @@ impl SesDurumu {
             match SesMotoru::yeni() {
                 Ok(m) => self.ses = Some(m),
                 Err(e) => {
-                    let m = format!("çalma motoru açılamadı: {e:#}");
+                    let m = tf!("could not open the playback engine: {e:#}", "çalma motoru açılamadı: {e:#}");
                     self.ses_hatasi = Some(m.clone());
                     self.hata = Some(m);
                     return;
@@ -296,7 +297,7 @@ impl SesDurumu {
         }
         let wav = ffmpeg::gecici_yol(&format!("calma_{}.wav", self.calma_nesil));
         if let Err(e) = ffmpeg::wav_yaz(&wav, &belge.ornekler, crate::HIZ) {
-            self.hata = Some(format!("çalma sesi hazırlanamadı: {e:#}"));
+            self.hata = Some(tf!("could not prepare playback audio: {e:#}", "çalma sesi hazırlanamadı: {e:#}"));
             return;
         }
         let sure = belge.sure();
@@ -305,7 +306,7 @@ impl SesDurumu {
         let wav_kopya = wav.clone();
         let coz: raven_ses::Cozucu = Arc::new(move |ad: &str| if ad == wav_str { Some(wav_kopya.clone()) } else { None });
         let iz = SesIzi {
-            ad: "editör".into(),
+            ad: t!("editor", "editör").into(),
             seviye: 1.0,
             sessiz: false,
             klipler: vec![SesKlip {
@@ -357,10 +358,10 @@ impl SesDurumu {
             Some(e) => {
                 self.belge_degisti();
                 self.hata = None;
-                self.mesaj = Some(format!("{}: {e}", if ileri { "yinelendi" } else { "geri alındı" }));
+                self.mesaj = Some(format!("{}: {e}", if ileri { t!("redone", "yinelendi") } else { t!("undone", "geri alındı") }));
             }
             None => {
-                self.hata = Some(if ileri { "yinelenecek bir şey yok".into() } else { "geri alınacak bir şey yok".into() });
+                self.hata = Some(if ileri { t!("nothing to redo", "yinelenecek bir şey yok").into() } else { t!("nothing to undo", "geri alınacak bir şey yok").into() });
             }
         }
     }
@@ -463,7 +464,7 @@ pub fn panel(ui: &mut egui::Ui, durum: &mut SesDurumu) {
         match (durum_ses, belge_bilgi) {
             (Some((_, true)), _) => {
                 durum.calma_durdur();
-                durum.ses_hatasi = Some("ses aygıtı değişti; oynatınca yeniden açılır".into());
+                durum.ses_hatasi = Some(t!("audio device changed; it reopens when you play", "ses aygıtı değişti; oynatınca yeniden açılır").into());
             }
             (Some((konum, false)), Some((sure, secim))) => {
                 let k = konum.clamp(0.0, sure);

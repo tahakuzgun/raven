@@ -2,6 +2,7 @@
 //! gömülür. Her önbellek için boyut, dosya sayısı ve "ne işe yarar, silinirse ne olur"
 //! açıklaması çıkarılır.
 
+use raven_dil::t;
 use crate::tarama::{self, baglanti_mi};
 use anyhow::{Context, Result, bail};
 use rayon::prelude::*;
@@ -59,28 +60,28 @@ impl Onbellek {
 }
 
 pub fn kurallari_oku(metin: &str) -> Result<Vec<Kural>> {
-    let v: Vec<Kural> = serde_json::from_str(metin).context("önbellek kuralları okunamadı")?;
+    let v: Vec<Kural> = serde_json::from_str(metin).context(t!("could not read cache rules", "önbellek kuralları okunamadı"))?;
     if v.is_empty() {
-        bail!("önbellek kural listesi boş");
+        bail!(t!("cache rule list is empty", "önbellek kural listesi boş"));
     }
     for k in &v {
         if !matches!(k.tur.as_str(), "ad" | "ad_yan" | "yol_alti" | "mutlak") {
-            bail!("bilinmeyen kural türü: {} ({})", k.tur, k.ad);
+            bail!(t!("unknown rule type: {} ({})", "bilinmeyen kural türü: {} ({})", k.tur, k.ad));
         }
         if k.ad.trim().is_empty() || k.aciklama.trim().is_empty() {
-            bail!("kuralda ad ya da açıklama boş: {}", k.tur);
+            bail!(t!("rule has no name or description: {}", "kuralda ad ya da açıklama boş: {}", k.tur));
         }
         if matches!(k.tur.as_str(), "ad" | "ad_yan") && k.desen.trim().is_empty() {
-            bail!("kuralda desen boş: {}", k.ad);
+            bail!(t!("rule has no pattern: {}", "kuralda desen boş: {}", k.ad));
         }
         if k.tur == "ad_yan" && k.yan.trim().is_empty() {
-            bail!("kuralda yan dosya adı boş: {}", k.ad);
+            bail!(t!("rule has no sidecar file name: {}", "kuralda yan dosya adı boş: {}", k.ad));
         }
         if k.tur == "yol_alti" && k.kok.trim().is_empty() {
-            bail!("kuralda kök yol boş: {}", k.ad);
+            bail!(t!("rule has no root path: {}", "kuralda kök yol boş: {}", k.ad));
         }
         if k.tur == "mutlak" && k.yol.trim().is_empty() {
-            bail!("kuralda yol boş: {}", k.ad);
+            bail!(t!("rule has no path: {}", "kuralda yol boş: {}", k.ad));
         }
     }
     Ok(v)
@@ -91,7 +92,7 @@ pub fn varsayilan_kurallar() -> Vec<Kural> {
 }
 
 pub fn kurallari_dosyadan(yol: &Path) -> Result<Vec<Kural>> {
-    let metin = fs::read_to_string(yol).with_context(|| format!("kural dosyası okunamadı: {}", yol.display()))?;
+    let metin = fs::read_to_string(yol).with_context(|| t!("could not read rule file: {}", "kural dosyası okunamadı: {}", yol.display()))?;
     kurallari_oku(&metin)
 }
 
@@ -282,9 +283,9 @@ pub fn bul(kok: &Path) -> Result<Vec<Onbellek>> {
 
 pub fn bul_ile(kok: &Path, kurallar: &[Kural], iptal: &AtomicBool) -> Result<Vec<Onbellek>> {
     let kok = std::path::absolute(kok)?;
-    let md = fs::symlink_metadata(&kok).map_err(|e| anyhow::anyhow!("yol okunamadı: {} ({e})", kok.display()))?;
+    let md = fs::symlink_metadata(&kok).map_err(|e| anyhow::anyhow!(t!("could not read path: {} ({e})", "yol okunamadı: {} ({e})", kok.display())))?;
     if !md.is_dir() {
-        bail!("klasör değil: {}", kok.display());
+        bail!(t!("not a folder: {}", "klasör değil: {}", kok.display()));
     }
     let durum = BulDurum { kurallar, iptal };
     let mut bulunan = bul_gez(&kok, &durum);

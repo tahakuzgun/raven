@@ -2,6 +2,7 @@
 //! Boyutlar gerçek dosyadan okunur; görsel kayıp tahmin edilmez, iki resim piksel piksel karşılaştırılıp
 //! PSNR olarak ölçülür (desibel: yüksek = fark az).
 
+use raven_dil::{t, tf};
 use crate::isler::{self, IsAyar};
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{Receiver, channel};
@@ -80,12 +81,12 @@ pub fn psnr(a: &image::RgbaImage, b: &image::RgbaImage) -> Option<f64> {
 /// PSNR'ı gündelik dile çevirir.
 pub fn kayip_yazi(psnr: Option<f64>) -> (String, bool) {
     match psnr {
-        Some(p) if p.is_infinite() => ("Kayıp yok: piksel piksel aynı".into(), true),
-        Some(p) if p >= 45.0 => (format!("Göze görünmez ({p:.0} dB)"), true),
-        Some(p) if p >= 38.0 => (format!("Çok az, yakından bakınca zor fark edilir ({p:.0} dB)"), true),
-        Some(p) if p >= 32.0 => (format!("Az, dikkatli bakınca fark edilir ({p:.0} dB)"), false),
+        Some(p) if p.is_infinite() => (t!("No loss: pixel for pixel identical", "Kayıp yok: piksel piksel aynı").into(), true),
+        Some(p) if p >= 45.0 => (tf!("Invisible to the eye ({p:.0} dB)", "Göze görünmez ({p:.0} dB)"), true),
+        Some(p) if p >= 38.0 => (tf!("Very little, hard to notice even up close ({p:.0} dB)", "Çok az, yakından bakınca zor fark edilir ({p:.0} dB)"), true),
+        Some(p) if p >= 32.0 => (tf!("Little, noticeable on close inspection ({p:.0} dB)", "Az, dikkatli bakınca fark edilir ({p:.0} dB)"), false),
         Some(p) => (format!("Belirgin bozulma ({p:.0} dB)"), false),
-        None => ("Ölçülemedi (boyut ya da saydamlık değişti)".into(), true),
+        None => (t!("Could not measure (size or transparency changed)", "Ölçülemedi (boyut ya da saydamlık değişti)").into(), true),
     }
 }
 
@@ -106,10 +107,10 @@ pub fn baslat(yol: PathBuf, mut ayar: IsAyar, ctx: egui::Context) -> Receiver<Re
             if let Some(h) = an.sonuclar.iter().find_map(|s| s.hata.clone()) {
                 return Err(h);
             }
-            let ilk = ciktilar.first().ok_or("işlem çıktı üretmedi")?;
+            let ilk = ciktilar.first().ok_or(t!("the operation produced no output", "işlem çıktı üretmedi"))?;
             let cikti = ilk.cikti.clone().unwrap_or_default();
-            let a = yukle(&yol).ok_or("asıl resim açılamadı")?;
-            let b = yukle(&cikti).ok_or("sonuç resmi açılamadı")?;
+            let a = yukle(&yol).ok_or(t!("could not open the original image", "asıl resim açılamadı"))?;
+            let b = yukle(&cikti).ok_or(t!("could not open the result image", "sonuç resmi açılamadı"))?;
             let p = psnr(&a.to_rgba8(), &b.to_rgba8());
             let s = OnizSonuc {
                 once: renkli(&a),
@@ -147,7 +148,7 @@ mod testler {
         assert!(p > 30.0 && p < 60.0);
         let c = image::RgbaImage::new(2, 2);
         assert!(psnr(&a, &c).is_none());
-        assert!(kayip_yazi(Some(f64::INFINITY)).0.contains("Kayıp yok"));
+        assert!(kayip_yazi(Some(f64::INFINITY)).0.contains("No loss"));
         assert!(!kayip_yazi(Some(25.0)).1);
     }
 }

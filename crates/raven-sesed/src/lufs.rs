@@ -1,6 +1,7 @@
 //! EBU R128 / ITU-R BS.1770-4 entegre ses yüksekliği (LUFS). K-ağırlık süzgeci 48 kHz katsayılarıyla
 //! çalışır; editör örnekleri zaten 48 kHz stereo gelir.
 
+use raven_dil::{t, tf};
 use anyhow::{Result, bail};
 
 /// 48 kHz için BS.1770 K-ağırlık süzgeci: raf (stage 1) + yüksek geçiren (stage 2).
@@ -60,7 +61,7 @@ fn gurultu(guc: f64) -> f64 {
 pub fn entegre_lufs(ornekler: &[f32]) -> Result<f64> {
     let kare = ornekler.len() / 2;
     if kare == 0 {
-        bail!("sessiz ses: LUFS ölçülemez");
+        bail!(t!("silent audio: LUFS cannot be measured", "sessiz ses: LUFS ölçülemez"));
     }
     let hiz = 48_000usize;
     let (mut sol, mut sag) = (Kanal::yeni(), Kanal::yeni());
@@ -101,13 +102,13 @@ pub fn entegre_lufs(ornekler: &[f32]) -> Result<f64> {
         .filter(|&g| g > 0.0 && gurultu(g) > MUTLAK_ESIK)
         .collect();
     if ilk.is_empty() {
-        bail!("ses çok sessiz: -70 LUFS altında, ölçülemez");
+        bail!(t!("audio is very quiet: below -70 LUFS, cannot be measured", "ses çok sessiz: -70 LUFS altında, ölçülemez"));
     }
     let ort1 = ilk.iter().sum::<f64>() / ilk.len() as f64;
     let goreli = gurultu(ort1) - 10.0;
     ilk.retain(|&g| gurultu(g) > goreli);
     if ilk.is_empty() {
-        bail!("ölçülebilir blok yok");
+        bail!(t!("no measurable block", "ölçülebilir blok yok"));
     }
     let ort2 = ilk.iter().sum::<f64>() / ilk.len() as f64;
     Ok(gurultu(ort2))
@@ -147,7 +148,7 @@ pub struct NormalizeBilgi {
 /// Entegre yüksekliği `hedef` LUFS'e getirecek kazancı uygular ve yeniden ölçer.
 pub fn normalize_et(ornekler: &mut [f32], hedef: f64) -> Result<NormalizeBilgi> {
     if !hedef.is_finite() || !(-70.0..=0.0).contains(&hedef) {
-        bail!("LUFS hedefi -70..0 arasında olmalı: {hedef}");
+        bail!(tf!("LUFS target must be between -70 and 0: {hedef}", "LUFS hedefi -70..0 arasında olmalı: {hedef}"));
     }
     let once = entegre_lufs(ornekler)?;
     let kazanc = (hedef - once) as f32;

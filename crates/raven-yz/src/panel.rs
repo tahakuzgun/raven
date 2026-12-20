@@ -5,6 +5,7 @@
 //! Panel görünmezken hiçbir şey çizmez; akış gelince alt süreç `request_repaint()` ile pencereyi uyandırır.
 //! Kurulu yapay zekâ programlarının tespiti arka planda yapılır, açılışta pencere donmaz.
 
+use raven_dil::{t, tf};
 use crate::baglam::Baglam;
 use crate::olay::Olay;
 use crate::oturum::{Akis, Icerik, Oturum};
@@ -126,11 +127,11 @@ impl YzDurumu {
             return false;
         }
         if self.tespit.is_some() {
-            self.durum_yazi = Some("yapay zekâ programları kontrol ediliyor, birazdan tekrar dene".into());
+            self.durum_yazi = Some(t!("checking the AI programs, try again shortly", "yapay zekâ programları kontrol ediliyor, birazdan tekrar dene").into());
             return false;
         }
         if !self.kurulu(self.oturum.saglayici) {
-            let m = format!("{} bu bilgisayarda kurulu değil", self.oturum.saglayici.ad());
+            let m = t!("{} is not installed on this computer", "{} bu bilgisayarda kurulu değil", self.oturum.saglayici.ad());
             self.durum_yazi = Some(m.clone());
             self.oturum.ogeler.push(Icerik::Hata(m));
             return false;
@@ -154,10 +155,10 @@ impl YzDurumu {
     /// Deneme ve ekran görüntüsü için örnek sohbet.
     pub fn ornek_doldur(&mut self) {
         self.oturum.ogeler = vec![
-            Icerik::Kullanici("Kasımpaşa projesindeki sahneleri denetle, kesik ya da havada duran oyuncu var mı?".into()),
+            Icerik::Kullanici(t!("Check the scenes in the Kasımpaşa project. Is any player cut off or floating?", "Kasımpaşa projesindeki sahneleri denetle, kesik ya da havada duran oyuncu var mı?").into()),
             Icerik::Arac { kimlik: Some("1".into()), ad: "Bash".into(), ozet: "raven denetle --yerlesim Kasimpasa.raven.json".into(), sonuc: Some("12 sahne, 0 sorun".into()), hata: false, acik: false },
-            Icerik::AjanMetin("12 sahnenin hepsine baktım. Kesik çizim, havada duran ya da üst üste binen oyuncu yok. Font dosyası da projede duruyor.\n\nİstersen 43. saniyedeki kale sahnesinin karesini çıkarıp gösterebilirim.".into()),
-            Icerik::Kullanici("Evet, göster.".into()),
+            Icerik::AjanMetin(t!("I checked all 12 scenes. No cut drawings, floating or overlapping players. The font file is also in the project.\n\nWant me to pull out the frame of the castle scene at second 43?", "12 sahnenin hepsine baktım. Kesik çizim, havada duran ya da üst üste binen oyuncu yok. Font dosyası da projede duruyor.\n\nİstersen 43. saniyedeki kale sahnesinin karesini çıkarıp gösterebilirim.").into()),
+            Icerik::Kullanici(t!("Yes, show it.", "Evet, göster.").into()),
             Icerik::Arac { kimlik: Some("2".into()), ad: "Bash".into(), ozet: "raven kare 43.8 Kasimpasa.raven.json".into(), sonuc: None, hata: false, acik: false },
         ];
     }
@@ -185,13 +186,13 @@ fn zengin_yazi(metin: &str, boyut: f32, renk: Color32, en: f32) -> egui::text::L
     is
 }
 
-fn oneriler(sekme: &str) -> &'static [&'static str] {
+fn oneriler(sekme: &str) -> Vec<&'static str> {
     match sekme.to_lowercase().as_str() {
-        s if s.contains("ses") => &["Bu sesi -14 LUFS'a normalleştir", "Spiker konuşmalarını ayrı dosyalara kes", "Baştaki ve sondaki sessizliği kırp"],
-        s if s.contains("indir") => &["Bu bağlantıyı MP3 olarak indir", "Maç özetini 1080p indir", "Oynatma listesini sırayla indir"],
-        s if s.contains("görsel") || s.contains("gorsel") => &["Bu klasördeki PNG'leri WEBP yap", "Çizim sayfasındaki figürleri kes", "Magenta zemini temizle"],
-        s if s.contains("disk") => &["C: diskinde en çok yer kaplayanlar ne?", "Güvenle silinebilecek önbellekleri bul", "Kopya videoları bul"],
-        _ => &["Bu maçın özet videosunu kur", "Projedeki sahneleri denetle", "43. saniyenin karesini göster"],
+        s if s.contains("ses") => vec![t!("Normalize this audio to -14 LUFS", "Bu sesi -14 LUFS'a normalleştir"), t!("Split the speaker parts into separate files", "Spiker konuşmalarını ayrı dosyalara kes"), t!("Trim the silence at the start and end", "Baştaki ve sondaki sessizliği kırp")],
+        s if s.contains("indir") => vec![t!("Download this link as MP3", "Bu bağlantıyı MP3 olarak indir"), t!("Download the match highlights in 1080p", "Maç özetini 1080p indir"), t!("Download the playlist in order", "Oynatma listesini sırayla indir")],
+        s if s.contains("görsel") || s.contains("gorsel") => vec![t!("Convert the PNGs in this folder to WEBP", "Bu klasördeki PNG'leri WEBP yap"), t!("Cut the figures from the drawing page", "Çizim sayfasındaki figürleri kes"), "Magenta zemini temizle"],
+        s if s.contains("disk") => vec![t!("What takes up the most space on the C: drive?", "C: diskinde en çok yer kaplayanlar ne?"), t!("Find caches that are safe to delete", "Güvenle silinebilecek önbellekleri bul"), t!("Find duplicate videos", "Kopya videoları bul")],
+        _ => vec![t!("Build the highlights video for this match", "Bu maçın özet videosunu kur"), t!("Check the scenes in the project", "Projedeki sahneleri denetle"), t!("Show the frame at second 43", "43. saniyenin karesini göster")],
     }
 }
 
@@ -207,7 +208,7 @@ fn model_secici(ui: &mut Ui, d: &mut YzDurumu, calisiyor: bool) {
     ui.painter().circle_filled(pos2(r.left() + 14.0, r.center().y), 4.0, renk);
     ui.painter().galley(pos2(r.left() + 24.0, r.center().y - g.size().y / 2.0), g, YAZI);
     ui.painter().text(pos2(r.right() - 12.0, r.center().y), Align2::CENTER_CENTER, s::ASAGI, tema::simge_font(9.0), SONUK);
-    let durum_ipucu = if d.tespit.is_some() { "kontrol ediliyor".to_string() } else { d.kurulum(sag).and_then(|k| k.surum.clone()).unwrap_or_else(|| "kurulu değil".into()) };
+    let durum_ipucu = if d.tespit.is_some() { t!("checking", "kontrol ediliyor").to_string() } else { d.kurulum(sag).and_then(|k| k.surum.clone()).unwrap_or_else(|| t!("not installed", "kurulu değil").into()) };
     let y = y.on_hover_text(format!("{} ({durum_ipucu})", sag.ad()));
     if calisiyor {
         return;
@@ -217,9 +218,9 @@ fn model_secici(ui: &mut Ui, d: &mut YzDurumu, calisiyor: bool) {
         let mut sec: Option<(Saglayici, String)> = None;
         for sg in Saglayici::hepsi() {
             let kurulu = d.kurulu(sg);
-            ui.label(RichText::new(if kurulu || d.tespit.is_some() { sg.ad().to_string() } else { format!("{}  (kurulu değil)", sg.ad()) }).font(tema::kalin(12.0)).color(if kurulu { SONUK } else { SONUK.gamma_multiply(0.5) }));
+            ui.label(RichText::new(if kurulu || d.tespit.is_some() { sg.ad().to_string() } else { t!("{}  (not installed)", "{}  (kurulu değil)", sg.ad()) }).font(tema::kalin(12.0)).color(if kurulu { SONUK } else { SONUK.gamma_multiply(0.5) }));
             for m in sg.modeller() {
-                let ad = if m.is_empty() { "varsayılan".to_string() } else { (*m).to_string() };
+                let ad = if m.is_empty() { t!("default", "varsayılan").to_string() } else { (*m).to_string() };
                 let secili = d.oturum.saglayici == sg && d.oturum.model == *m;
                 if ui.add_enabled(kurulu, egui::Button::selectable(secili, format!("    {ad}"))).clicked() {
                     sec = Some((sg, (*m).to_string()));
@@ -345,7 +346,7 @@ pub fn panel_ek(ui: &mut Ui, d: &mut YzDurumu, ek: impl FnOnce(&mut Ui)) {
     // ---- Başlık ----
     egui::Panel::top("yz_baslik").exact_size(52.0).frame(egui::Frame::new().fill(PANEL).inner_margin(egui::Margin::symmetric(14, 0))).show_inside(ui, |ui| {
         ui.horizontal_centered(|ui| {
-            ui.label(RichText::new("Yardımcı").font(tema::kalin(15.0)).color(YAZI));
+            ui.label(RichText::new(t!("Assistant", "Yardımcı")).font(tema::kalin(15.0)).color(YAZI));
             ui.add_space(4.0);
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 ek(ui);
@@ -353,7 +354,7 @@ pub fn panel_ek(ui: &mut Ui, d: &mut YzDurumu, ek: impl FnOnce(&mut Ui)) {
                 let h = ui.ctx().animate_bool_with_time(y.id, y.hovered(), 0.08);
                 ui.painter().rect_filled(r, CornerRadius::same(8), KART2.gamma_multiply(h));
                 ui.painter().text(r.center(), Align2::CENTER_CENTER, s::YENI, tema::simge_font(13.0), tema::karis(SONUK, YAZI, h));
-                if y.on_hover_text("Yeni sohbet").clicked() {
+                if y.on_hover_text(t!("New chat", "Yeni sohbet")).clicked() {
                     d.yeni_oturum();
                 }
                 ui.add_space(4.0);
@@ -381,7 +382,7 @@ pub fn panel_ek(ui: &mut Ui, d: &mut YzDurumu, ek: impl FnOnce(&mut Ui)) {
                 let en = ui.available_width() - 42.0;
                 let y = ui.add_sized(
                     vec2(en, 40.0),
-                    egui::TextEdit::multiline(&mut d.girdi).id(kutu_id).hint_text("Bir şey sor ya da iste…").font(tema::font(13.0)).frame(egui::Frame::NONE).desired_rows(2).interactive(!calisiyor),
+                    egui::TextEdit::multiline(&mut d.girdi).id(kutu_id).hint_text(t!("Ask or request something…", "Bir şey sor ya da iste…")).font(tema::font(13.0)).frame(egui::Frame::NONE).desired_rows(2).interactive(!calisiyor),
                 );
                 if y.has_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter) && !i.modifiers.shift) {
                     while d.girdi.ends_with('\n') {
@@ -395,7 +396,7 @@ pub fn panel_ek(ui: &mut Ui, d: &mut YzDurumu, ek: impl FnOnce(&mut Ui)) {
                 let renk = if calisiyor { HATA } else if hazir { tema::karis(MOR, Color32::from_rgb(166, 148, 255), h) } else { KART2 };
                 ui.painter().circle_filled(r.center(), 16.0, renk);
                 ui.painter().text(r.center(), Align2::CENTER_CENTER, if calisiyor { s::DUR } else { s::GONDER }, tema::simge_font(13.0), if hazir { Color32::WHITE } else { SONUK });
-                let b = b.on_hover_text(if calisiyor { "Durdur" } else { "Gönder (Enter)" });
+                let b = b.on_hover_text(if calisiyor { t!("Stop", "Durdur") } else { t!("Send (Enter)", "Gönder (Enter)") });
                 if b.clicked() {
                     if calisiyor {
                         if let Some(a) = &d.akis {
@@ -415,7 +416,7 @@ pub fn panel_ek(ui: &mut Ui, d: &mut YzDurumu, ek: impl FnOnce(&mut Ui)) {
         let mut bilgi = Vec::new();
         if let Some(t) = toplam {
             bilgi.push(match (giris, cikis) {
-                (Some(g), Some(c)) => format!("{t} token (giriş {g}, çıkış {c})"),
+                (Some(g), Some(c)) => tf!("{t} tokens (in {g}, out {c})", "{t} token (giriş {g}, çıkış {c})"),
                 _ => format!("{t} token"),
             });
         }
@@ -438,9 +439,9 @@ pub fn panel_ek(ui: &mut Ui, d: &mut YzDurumu, ek: impl FnOnce(&mut Ui)) {
                 ui.painter().circle_filled(c.center(), 26.0, tema::karis(KART2, MOR, 0.35));
                 ui.painter().text(c.center(), Align2::CENTER_CENTER, s::YILDIZ, tema::simge_font(22.0), Color32::WHITE);
                 ui.add_space(10.0);
-                ui.label(RichText::new("Ne yapalım?").font(tema::kalin(16.0)).color(YAZI));
+                ui.label(RichText::new(t!("What should we do?", "Ne yapalım?")).font(tema::kalin(16.0)).color(YAZI));
                 ui.add_space(2.0);
-                ui.label(RichText::new("Raven'ın komutlarını bilir, projeni görür.").font(tema::font(12.0)).color(SONUK));
+                ui.label(RichText::new(t!("Knows Raven's commands and sees your project.", "Raven'ın komutlarını bilir, projeni görür.")).font(tema::font(12.0)).color(SONUK));
             });
             ui.add_space(18.0);
             let sekme = d.oturum.baglam.sekme.clone();
@@ -449,7 +450,7 @@ pub fn panel_ek(ui: &mut Ui, d: &mut YzDurumu, ek: impl FnOnce(&mut Ui)) {
                 let h = ui.ctx().animate_bool_with_time(y.id, y.hovered(), 0.08);
                 ui.painter().rect_filled(r, CornerRadius::same(10), tema::karis(KART, KART2, h));
                 ui.painter().rect_stroke(r, CornerRadius::same(10), Stroke::new(1.0, CIZGI.gamma_multiply(1.0 - h)), StrokeKind::Inside);
-                ui.painter().text(pos2(r.left() + 14.0, r.center().y), Align2::LEFT_CENTER, *o, tema::font(12.5), tema::karis(SONUK, YAZI, 0.5 + h * 0.5));
+                ui.painter().text(pos2(r.left() + 14.0, r.center().y), Align2::LEFT_CENTER, o, tema::font(12.5), tema::karis(SONUK, YAZI, 0.5 + h * 0.5));
                 if y.on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
                     d.girdi = (*o).to_string();
                     ui.memory_mut(|m| m.request_focus(egui::Id::new("yz_girdi_kutu")));
@@ -526,7 +527,7 @@ mod testler {
     #[test]
     fn oneriler_sekmeye_gore() {
         assert!(oneriler("Ses")[0].contains("LUFS"));
-        assert!(oneriler("Disk")[0].contains("disk"));
+        assert!(oneriler("Disk")[0].contains("drive"));
         assert!(!oneriler("Video").is_empty());
     }
 }

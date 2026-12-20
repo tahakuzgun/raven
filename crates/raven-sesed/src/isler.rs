@@ -1,6 +1,7 @@
 //! Panelin arka plan işleri: dosya yükleme, LUFS normalleştirme, tepe sınırlama, hız, dışa aktarma,
 //! spiker kesiti ve konuşma bölgeleri. Ağır işler (çözme/kodlama) arayüz iş parçacığını bloklamaz.
 
+use raven_dil::{t, tf};
 use crate::dalga::TepeOnbellek;
 use crate::donustur::{self, Bicim, DonusturAyar, Kanal};
 use crate::duzen::Belge;
@@ -52,8 +53,8 @@ fn calistir(girdi: IsGirdi) -> Result<IsCikti> {
         IsGirdi::Normallestir { mut belge, hedef } => {
             let b = belge.normallestir(hedef)?;
             let dalga = belge.dalga();
-            let mesaj = format!(
-                "normalleştirildi: {:.2} -> {:.2} LUFS (hedef {:.0}, kazanç {:+.2} dB), tepe {:.1} dBFS",
+            let mesaj = t!(
+                "normalized: {:.2} -> {:.2} LUFS (target {:.0}, gain {:+.2} dB), peak {:.1} dBFS", "normalleştirildi: {:.2} -> {:.2} LUFS (hedef {:.0}, kazanç {:+.2} dB), tepe {:.1} dBFS",
                 b.once_lufs, b.sonra_lufs, hedef, b.kazanc_db, b.tepe_db
             );
             Ok(IsCikti::BelgeGuncel { belge, dalga, mesaj })
@@ -61,26 +62,26 @@ fn calistir(girdi: IsGirdi) -> Result<IsCikti> {
         IsGirdi::Sinirla { mut belge, esik_db } => {
             let b = belge.tepe_sinirla(esik_db)?;
             let dalga = belge.dalga();
-            let mesaj = format!("tepe sınırlandı: {:.1} -> {:.1} dBFS ({} kare etkilendi)", b.once_tepe_db, b.sonra_tepe_db, b.etkilenen_kare);
+            let mesaj = t!("peak limited: {:.1} -> {:.1} dBFS ({} frames affected)", "tepe sınırlandı: {:.1} -> {:.1} dBFS ({} kare etkilendi)", b.once_tepe_db, b.sonra_tepe_db, b.etkilenen_kare);
             Ok(IsCikti::BelgeGuncel { belge, dalga, mesaj })
         }
         IsGirdi::Hiz { mut belge, oran } => {
             let once = belge.sure();
             belge.hiz_degistir(oran)?;
             let dalga = belge.dalga();
-            let mesaj = format!("hız {oran:.2}x (perde korundu): {once:.2} -> {:.2} sn", belge.sure());
+            let mesaj = t!("speed {oran:.2}x (pitch kept): {once:.2} -> {:.2} s", "hız {oran:.2}x (perde korundu): {once:.2} -> {:.2} sn", belge.sure());
             Ok(IsCikti::BelgeGuncel { belge, dalga, mesaj })
         }
         IsGirdi::Suzgec { mut belge, af, ad } => {
             let once = belge.sure();
             belge.suzgec_uygula(&af, &ad)?;
             let dalga = belge.dalga();
-            let mesaj = if (belge.sure() - once).abs() > 0.01 { format!("{ad} uygulandı ({once:.2} -> {:.2} sn)", belge.sure()) } else { format!("{ad} uygulandı") };
+            let mesaj = if (belge.sure() - once).abs() > 0.01 { t!("{ad} applied ({once:.2} -> {:.2} s)", "{ad} uygulandı ({once:.2} -> {:.2} sn)", belge.sure()) } else { tf!("{ad} applied", "{ad} uygulandı") };
             Ok(IsCikti::BelgeGuncel { belge, dalga, mesaj })
         }
         IsGirdi::DisaAktar { belge, ayar } => {
             if belge.kaynak.as_deref() == Some(ayar.cikti.as_path()) {
-                bail!("çıktı kaynağın üstüne yazılamaz: {}", ayar.cikti.display());
+                bail!(t!("output cannot overwrite the source: {}", "çıktı kaynağın üstüne yazılamaz: {}", ayar.cikti.display()));
             }
             let bicim = ayar.bicim;
             if bicim == Bicim::Wav {
@@ -94,8 +95,8 @@ fn calistir(girdi: IsGirdi) -> Result<IsCikti> {
                 s?;
             }
             let bayt = std::fs::metadata(&ayar.cikti).map(|m| m.len()).unwrap_or(0);
-            let mesaj = format!(
-                "dışa aktarıldı: {} ({} biçim, {} bayt, {:.2} sn)",
+            let mesaj = t!(
+                "exported: {} ({} formats, {} bytes, {:.2} s)", "dışa aktarıldı: {} ({} biçim, {} bayt, {:.2} sn)",
                 ayar.cikti.display(),
                 bicim.ad(),
                 bayt,
@@ -118,7 +119,7 @@ fn calistir(girdi: IsGirdi) -> Result<IsCikti> {
             }
             mesaj.push(')');
             if ayar.sessizlik_kirp && (s.kirpilan_bas > 0.0 || s.kirpilan_son > 0.0) {
-                mesaj.push_str(&format!(", sessizlik kırpıldı: baş {:.3} / son {:.3} sn", s.kirpilan_bas, s.kirpilan_son));
+                mesaj.push_str(&t!(", silence trimmed: start {:.3} / end {:.3} s", ", sessizlik kırpıldı: baş {:.3} / son {:.3} sn", s.kirpilan_bas, s.kirpilan_son));
             }
             Ok(IsCikti::Kesildi { cikti, mesaj })
         }
@@ -198,7 +199,7 @@ pub fn basla(girdi: IsGirdi) -> IsKolu {
             p2.calisiyor.store(false, Ordering::Release);
             uyandir_bir_kez(&p2.ctx);
         })
-        .expect("arka plan iş parçacığı açılamadı");
+        .expect(t!("could not start the background thread", "arka plan iş parçacığı açılamadı"));
     IsKolu { p, _is: Some(is) }
 }
 
