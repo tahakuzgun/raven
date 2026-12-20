@@ -260,7 +260,7 @@ fn islem_bilgi(t: IslemTuru) -> (&'static str, &'static str, &'static str) {
     match t {
         IslemTuru::Sikistir => (s::SIKISTIR, t!("Compress", "Sıkıştır"), t!("Shrink without quality loss", "Kalite kaybı olmadan küçült")),
         IslemTuru::Donustur => (s::DONUSTUR, t!("Convert", "Dönüştür"), t!("WEBP, JPG, PNG and resizing", "WEBP, JPG, PNG ve boyutlandırma")),
-        IslemTuru::Anahtarla => (s::ANAHTAR, t!("Key out", "Anahtarla"), t!("Remove the magenta or green background", "Magenta ya da yeşil zemini sil")),
+        IslemTuru::Anahtarla => (s::ANAHTAR, t!("Key out", "Anahtarla"), t!("Remove a magenta or green screen", "Magenta ya da yeşil zemini sil")),
         IslemTuru::Kes => (s::KES, t!("Cut page", "Sayfa kes"), t!("Split figures from the drawing page", "Çizim sayfasından figürleri ayır")),
     }
 }

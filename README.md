@@ -20,6 +20,8 @@
   <a href="#license"><img src="https://img.shields.io/badge/license-MIT%20%2F%20Apache--2.0-blue?style=for-the-badge" alt="License"></a>
 </p>
 
+<p align="center"><img src="docs/media/video.webp" width="100%" alt="Raven's Video tab with a match video on the timeline"></p>
+
 Raven started as a GPU motion-graphics editor for a cartoon football channel. It is now one window with tabs
 for the jobs that used to need five programs: editing video, cutting audio, downloading, shrinking images,
 and cleaning the disk. Every tab can also be driven by an AI agent over MCP.
@@ -27,6 +29,32 @@ and cleaning the disk. Every tab can also be driven by an AI agent over MCP.
 The video editor is built on [FilmCraft](https://github.com/storytold/filmcraft), an open-source non-linear
 editor in Rust (MIT OR Apache-2.0). Raven adds its own scene engine on top: a Raven project opens on the
 FilmCraft timeline with one clip per scene, so transitions, effects and keyframes go on scene by scene.
+
+## Why Raven
+
+All numbers were measured on one PC: Ryzen 5 9600X, Radeon RX 6700 XT, Windows 11.
+
+| Task | Raven | Compared with | Result |
+|---|---:|---:|---|
+| Export a 60 s 1080p30 piece, H.265 at the same quality and file size | **10.1 s** | 29.0 s, FilmCraft's own export path | **2.9× faster** |
+| Render a 30 s 1080p30 motion-graphics piece | **11.4 s**, peak 1.78 GiB | 96.5 s, peak 2.37 GiB, Remotion 4 | **8.5× faster**, 25% less memory |
+| One AI edit, from request to preview | **2.39 s** | 9.04 s, Remotion | **3.8× faster** |
+| Screenshot tray program, idle | **14 MB** of memory | 344 MB, ShareX 22.5 | **about 25× less** |
+
+Why it is fast:
+
+- Frames are drawn on the graphics card with wgpu and piped straight into the encoder. There is no browser
+  and no frame-by-frame screenshotting.
+- On AMD cards the H.265 export uses the hardware encoder at constant quality (CQP), so files stay small
+  without a second pass.
+- Tabs start cold. A tab builds its state the first time it opens and drops it when you leave, unless work
+  is still running there (a download, a scan, an unsaved audio edit). Tools you are not using cost nothing.
+- An agent edits a project with short text commands and reads check results as text, so it rarely has to
+  look at frames. That keeps both time and tokens down.
+
+The Remotion numbers come from [this benchmark](docs/benchmarks/remotion-vs-raven.md), which lists the
+commands, versions, raw results and limits. ShareX keeps a full application in memory; Raven's tray program
+only listens for hotkeys, so the comparison is about what stays resident while you work, not about features.
 
 ## Tabs
 
@@ -39,19 +67,26 @@ FilmCraft timeline with one clip per scene, so transitions, effects and keyframe
 | Images | Lossless PNG compression (oxipng), conversion and resizing, keying a magenta or green background, cutting figures out of a drawing sheet. A before/after preview shows the real size change and the measured quality loss. |
 | Disk | Drive overview, a size map down to single files, known caches, duplicate files. Deletion only goes to the Recycle Bin. |
 
+<table>
+<tr>
+<td width="50%" align="center"><img src="docs/media/library.webp" width="100%" alt="Library tab"><br><b>Library</b>: every project by channel</td>
+<td width="50%" align="center"><img src="docs/media/downloader.webp" width="100%" alt="Downloader tab"><br><b>Downloader</b>: video or audio, or only a part</td>
+</tr>
+<tr>
+<td width="50%" align="center"><img src="docs/media/images.webp" width="100%" alt="Images tab"><br><b>Images</b>: compress, convert, key out, cut sheets</td>
+<td width="50%" align="center"><img src="docs/media/disk.webp" width="100%" alt="Disk tab"><br><b>Disk</b>: what takes the space, down to single files</td>
+</tr>
+</table>
+
 The interface is in English, with Turkish as the second language. Raven follows the Windows display language
 and the setting can be changed in Settings. More languages will follow.
 
 There is also a small tray program for screenshots (`raven-yakala.exe`: region, full screen, window, MP4 or GIF
 recording, color picker, OCR). AI agents reach it through the `raven_yakala` MCP tool.
 
-Tabs start cold. A tab builds its state the first time it opens and drops it when you leave, unless work is
-still running there (a download, a scan, an unsaved audio edit).
+## Export paths in detail
 
-## Measured
-
-Same 60-second 1080p30 piece of a long video, H.265 at constant quality (QP 23), on a Ryzen 5 9600X with a
-Radeon RX 6700 XT:
+Same 60-second 1080p30 piece of a long video, H.265 at constant quality (QP 23):
 
 | Path | Time | Speed | File |
 |---|---:|---:|---:|
@@ -61,9 +96,9 @@ Radeon RX 6700 XT:
 Because of this gap, exporting with a Raven preset hands untouched Raven projects to the scene engine. As soon
 as a clip gets a transition, an effect or a cut, FilmCraft's own export is used.
 
-The capture tray program sits at 12.5 MB of memory and no measurable CPU when idle (20-second sample). The
-editor window uses about 340 MB with the library open and about 480 MB with a project on the timeline; it is
-meant to be opened when needed and closed afterwards.
+The editor window itself is not small: about 450 MB with the library open and about 930 MB with a 56-second
+project on the timeline. It is meant to be opened when needed and closed afterwards, while the tray program
+stays resident.
 
 ## AI control (MCP)
 

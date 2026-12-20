@@ -733,7 +733,7 @@ fn bicim_secimi(ui: &mut Ui, d: &mut IndiriciDurumu, en: f32) {
     let ara = 12.0;
     let kart_en = (en - ara) / 2.0;
     let (r, _) = ui.allocate_exact_size(vec2(en, boy), Sense::hover());
-    let secenekler = [(true, s::VIDEO, "Video", t!("MP4, video and audio", "MP4, görüntü ve ses")), (false, s::SES, t!("Audio only", "Yalnız ses"), "MP3, M4A ya da WAV")];
+    let secenekler = [(true, s::VIDEO, "Video", t!("MP4, video and audio", "MP4, görüntü ve ses")), (false, s::SES, t!("Audio only", "Yalnız ses"), t!("MP3, M4A or WAV", "MP3, M4A ya da WAV"))];
     for (i, (video, simge, ad, alt)) in secenekler.into_iter().enumerate() {
         let kart = Rect::from_min_size(pos2(r.left() + i as f32 * (kart_en + ara), r.top()), vec2(kart_en, boy));
         let secim_r = Rect::from_min_size(pos2(kart.right() - 150.0, kart.center().y - 14.0), vec2(136.0, 28.0));

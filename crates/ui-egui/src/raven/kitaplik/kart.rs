@@ -407,7 +407,7 @@ impl Kitaplik {
         }
 
         if k.izle.is_none() {
-            cip(ui, &p, resim.min + vec2(7.0, 7.0), "MP4 YOK", Color32::from_black_alpha(190), SONUK, false);
+            cip(ui, &p, resim.min + vec2(7.0, 7.0), tl!("NO MP4"), Color32::from_black_alpha(190), SONUK, false);
         }
         if let Some(s) = k.sure.or(k.proje).filter(|s| *s >= 1.0) {
             cip(ui, &p, pos2(resim.right() - 7.0, resim.bottom() - 25.0), &sure_yazi(s), Color32::from_black_alpha(185), YAZI, true);
